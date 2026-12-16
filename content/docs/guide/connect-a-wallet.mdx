@@ -1,0 +1,62 @@
+---
+title: Connect a wallet
+description: Connect Freighter, Lobstr or xBull, make it your primary wallet, and get ready to receive USDC.
+order: 35
+section: Guides
+---
+
+OFFER-HUB is non-custodial: your funds live in your own wallet, and you sign every movement of money yourself. This guide covers connecting that wallet and getting it ready for USDC.
+
+## Supported wallets
+
+- **Freighter**
+- **Lobstr**
+- **xBull**
+
+Use the desktop browser version of the extension. Install the wallet, create or import an account, and keep its recovery phrase somewhere safe.
+
+## Connect and sign in
+
+1. Open OFFER-HUB in your browser with the wallet extension installed and unlocked.
+2. Go to the **Wallet** page (or the login page) and click **Connect Wallet**.
+3. Pick your wallet from the list.
+4. Approve the connection in the wallet popup.
+5. Sign the message OFFER-HUB shows you. Signing proves the wallet is yours; it moves no funds.
+
+## Make it your primary wallet
+
+If you connect more than one wallet, choose which one is primary. Your primary wallet receives payouts and is the one the app uses when it asks you to sign.
+
+You can switch the primary wallet later from the Wallet page. Balance and history follow the connected wallet.
+
+## Get ready for USDC
+
+Your wallet must be able to hold USDC (the dollar stablecoin OFFER-HUB pays in) on Stellar:
+
+1. **Activate your account** by holding a small amount of XLM. A brand-new Stellar account needs XLM before it exists on-chain.
+2. **Add a USDC trustline.** In your wallet, add the USDC asset on Stellar. Without the trustline, USDC sent to you would be rejected.
+3. **Keep about 1.5 XLM** available for the reserve and for transaction fees. If your XLM runs out, you cannot sign payouts.
+
+If a trustline or XLM is missing, OFFER-HUB shows a readiness prompt on the Wallet page telling you which step is left.
+
+## Legacy custodial wallet and Claim Your Wallet
+
+Older accounts have a wallet created by OFFER-HUB on their behalf. You can keep using it or connect your own wallet and make it primary.
+
+**Claim Your Wallet** moves the funds of a legacy wallet to a wallet you control. This feature is only available in the testnet sandbox; on mainnet, use the regular withdrawal flow to move funds to your own wallet.
+
+## Troubleshooting
+
+- **Wrong network:** switch your wallet to the network OFFER-HUB is running on (Stellar mainnet, or testnet in a sandbox). A wallet on another network cannot sign.
+- **Popup blocked:** allow popups for the OFFER-HUB site, then click connect again.
+- **Wallet locked:** unlock the extension and retry.
+- **"No USDC trustline":** add the USDC asset in your wallet, then reload OFFER-HUB.
+- **No XLM for fees:** send yourself a small amount of XLM before withdrawing.
+
+_Last verified: December 2026_
+
+## Related guides
+
+- [Verify your identity](/docs/guide/verify-your-identity)
+- [Withdraw to your bank](/docs/guide/withdraw-to-your-bank)
+- [Wallets guide](/docs/guide/wallets)
