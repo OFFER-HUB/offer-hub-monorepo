@@ -1,96 +1,31 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowUpRight, Building2, Cloud, Code2 } from "lucide-react";
-import type { ComponentType } from "react";
+import { ArrowUpRight } from "lucide-react";
 
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { LoadingBar } from "@/components/ui/LoadingBar";
-import { buildPageMetadata } from "@/lib/seo";
-import { GITHUB_REPO_URL } from "@/constants/github";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { Table, TABLE_CELL_CLASS, TABLE_HEAD_CLASS, TABLE_ROW_CLASS } from "@/components/docs/ParamTable";
+import { buildPageMetadata } from "@/lib/seo";
+import { cn } from "@/lib/cn";
+import { COMPARISON_ROWS, PRICING_FAQ, PRICING_TIERS } from "./pricing.data";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Pricing",
   description:
-    "OFFER-HUB pricing: open source core for free, free self-hosting, and enterprise support available on request.",
+    "OFFER-HUB pricing: one free open-source tier you self-host, and custom enterprise support. Compare the two and read the FAQ.",
   keywords: [
     "pricing",
     "open source",
     "self-hosting",
-    "enterprise",
+    "enterprise support",
     "escrow pricing",
     "OFFER-HUB",
   ],
   path: "/pricing",
-  ogImageAlt: "OFFER-HUB Pricing — open source core, free self-hosting, enterprise support",
+  ogImageAlt: "OFFER-HUB Pricing: open source and self-hosted for free, enterprise support on request",
 });
-
-type PricingTier = {
-  name: string;
-  priceLabel: string;
-  description: string;
-  features: string[];
-  ctaLabel: string;
-  ctaHref: string;
-  ctaStyle: "primary" | "secondary";
-  external?: boolean;
-  icon: ComponentType<{ className?: string }>;
-};
-
-const tiers: PricingTier[] = [
-  {
-    name: "Open Source",
-    priceLabel: "Free forever",
-    description:
-      "Build with the full OFFER-HUB core codebase under an open-source model designed for developer trust and transparency.",
-    features: [
-      "Core platform access at no cost",
-      "Community-driven development and feedback",
-      "Public issue tracking and roadmap visibility",
-      "Ideal for prototypes, pilots, and technical evaluation",
-    ],
-    ctaLabel: "View on GitHub",
-    ctaHref: GITHUB_REPO_URL,
-    ctaStyle: "secondary",
-    external: true,
-    icon: Code2,
-  },
-  {
-    name: "Self-Hosted",
-    priceLabel: "Free",
-    description:
-      "Deploy OFFER-HUB on your own infrastructure and keep full control of runtime, data boundaries, and security operations.",
-    features: [
-      "No platform licensing cost",
-      "Run in your cloud or on-prem environment",
-      "Own your deployment architecture and update cadence",
-      "Best for teams with DevOps and compliance requirements",
-    ],
-    ctaLabel: "Start Self-Hosting",
-    ctaHref: "/docs/getting-started",
-    ctaStyle: "primary",
-    icon: Cloud,
-  },
-  {
-    name: "Enterprise",
-    priceLabel: "Contact us",
-    description:
-      "For businesses that need prioritized guidance, strategic architecture support, and coordinated rollout assistance.",
-    features: [
-      "Implementation advisory and onboarding support",
-      "Architecture and integration consultations",
-      "Priority troubleshooting and escalation channel",
-      "Custom support scope based on your business needs",
-    ],
-    ctaLabel: "Talk to Sales",
-    ctaHref: "/contact",
-    ctaStyle: "secondary",
-    external: false,
-    icon: Building2,
-  },
-];
 
 export default function PricingPage() {
   return (
@@ -99,67 +34,144 @@ export default function PricingPage() {
       <Navbar />
 
       <main className="flex-grow pt-28 pb-20">
-        <section className="max-w-7xl mx-auto px-6 lg:px-8">
+        <section aria-labelledby="pricing-title" className="max-w-7xl mx-auto px-6 lg:px-8">
           <PageHeader
+            titleId="pricing-title"
             align="center"
             className="mx-auto max-w-3xl"
             eyebrow="Pricing"
-            title={<>Open by default. <br className="hidden md:block" /> Scalable by design.</>}
-            lead="OFFER-HUB keeps core access free for builders and lets teams self-host without licensing fees. If you need enterprise-level support, our team can tailor a support model around your rollout."
+            title={
+              <>
+                Two ways to run OFFER-HUB. <br className="hidden md:block" /> Neither one is a lock-in.
+              </>
+            }
+            lead="The core is open source and free to self-host. Pay for support only when your rollout needs our team alongside it."
           />
 
-          <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {tiers.map((tier) => {
+          {/* Exactly two cards, so the grid can never strand one alone in a row. */}
+          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {PRICING_TIERS.map((tier) => {
               const Icon = tier.icon;
 
               return (
                 <article
-                  key={tier.name}
-                  className="bg-bg-elevated shadow-neu-raised rounded-3xl p-10 hover:shadow-neu-raised-hover transition-shadow duration-[400ms] ease-out flex flex-col group"
+                  key={tier.id}
+                  className="group flex flex-col rounded-3xl bg-bg-elevated p-8 shadow-neu-raised transition-shadow duration-200 ease-out hover:shadow-neu-raised-hover motion-reduce:transition-none sm:p-10"
                 >
-                  <div className="w-16 h-16 rounded-2xl bg-bg-base shadow-neu-sunken-subtle flex items-center justify-center mb-2 group-hover:shadow-neu-sunken transition-shadow duration-300">
-                    <Icon className="w-7 h-7 text-theme-primary" />
+                  <div className="mb-2 flex h-16 w-16 items-center justify-center rounded-2xl bg-bg-base shadow-neu-sunken-subtle">
+                    <Icon aria-hidden="true" className="h-7 w-7 text-theme-primary" />
                   </div>
 
-                  <h2 className="mt-5 text-2xl font-bold text-content-primary">{tier.name}</h2>
-                  <p className="mt-2 text-sm font-semibold uppercase tracking-[0.12em] text-theme-primary">
-                    {tier.priceLabel}
-                  </p>
-                  <p className="mt-4 text-sm leading-relaxed text-content-secondary">{tier.description}</p>
+                  <h2 className="mt-5 text-h3 text-content-primary">{tier.name}</h2>
+                  <p className="mt-2 text-label uppercase text-theme-primary">{tier.priceLabel}</p>
+                  <p className="mt-1 text-small text-content-secondary">{tier.priceNote}</p>
+                  <p className="mt-4 text-body text-content-secondary">{tier.description}</p>
 
-                  <ul className="mt-6 space-y-3 flex-grow">
+                  <ul className="mt-6 flex-grow space-y-3">
                     {tier.features.map((feature) => (
-                      <li key={feature} className="flex items-start gap-2 text-sm text-content-primary">
-                        <span className="mt-1 h-1.5 w-1.5 rounded-full bg-theme-primary shrink-0" />
+                      <li key={feature} className="flex items-start gap-3 text-small text-content-primary">
+                        <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-theme-primary" />
                         <span>{feature}</span>
                       </li>
                     ))}
                   </ul>
 
-                  <Button
-                    href={tier.ctaHref}
-                    target={tier.external ? "_blank" : undefined}
-                    rel={tier.external ? "noopener noreferrer" : undefined}
-                    variant={tier.ctaStyle === "primary" ? "primary" : "secondary"}
-                    className="mt-8 w-full"
-                  >
-                    <span>{tier.ctaLabel}</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </Button>
+                  <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                    {tier.ctas.map((cta) => (
+                      <Button
+                        key={cta.label}
+                        href={cta.href}
+                        variant={cta.variant}
+                        target={cta.external ? "_blank" : undefined}
+                        rel={cta.external ? "noopener noreferrer" : undefined}
+                        trailingIcon={
+                          cta.external ? <ArrowUpRight aria-hidden="true" className="h-4 w-4" /> : undefined
+                        }
+                        className="w-full sm:w-auto"
+                      >
+                        {cta.label}
+                      </Button>
+                    ))}
+                  </div>
                 </article>
               );
             })}
           </div>
 
-          <p className="mt-10 text-center text-sm text-content-secondary">
-            Need help choosing the right setup? Reach us through our
-            {" "}
-            <Link href="/contact" className="inline-flex items-center min-h-6 text-theme-primary font-semibold hover:underline">
-              contact channel
-            </Link>
-            {" "}
-            and we can recommend a path based on your business stage.
-          </p>
+          <div className="mt-20">
+            <h2 className="text-h2 text-content-primary">What changes between them</h2>
+            <p className="mt-3 max-w-2xl text-body text-content-secondary">
+              The platform itself is the same in both columns. Enterprise support changes who is on the
+              other end when you need a review or an escalation.
+            </p>
+
+            <Table label="Open source and self-hosted compared with enterprise support" className="mt-8">
+              <thead>
+                <tr>
+                  <th scope="col" className={TABLE_HEAD_CLASS}>
+                    Included
+                  </th>
+                  {PRICING_TIERS.map((tier) => (
+                    <th key={tier.id} scope="col" className={TABLE_HEAD_CLASS}>
+                      {tier.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARISON_ROWS.map((row) => (
+                  <tr key={row.label} className={TABLE_ROW_CLASS}>
+                    <th
+                      scope="row"
+                      className={cn(TABLE_CELL_CLASS, "font-semibold text-content-primary")}
+                    >
+                      {row.label}
+                    </th>
+                    {PRICING_TIERS.map((tier) => (
+                      <td key={tier.id} className={TABLE_CELL_CLASS}>
+                        {row.values[tier.id]}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </div>
+
+          <div className="mt-20">
+            <h2 className="text-h2 text-content-primary">Frequently asked questions</h2>
+            <p className="mt-3 max-w-2xl text-body text-content-secondary">
+              Answers come from the product documentation. Where a figure depends on the network or on
+              your rollout, this page says so instead of quoting one.
+            </p>
+
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+              {PRICING_FAQ.map((item) => (
+                <article
+                  key={item.id}
+                  className="flex flex-col rounded-3xl bg-bg-elevated p-8 shadow-neu-raised"
+                >
+                  <h3 className="text-h3 text-content-primary">{item.question}</h3>
+                  <p className="mt-3 flex-grow text-small leading-relaxed text-content-secondary">
+                    {item.answer}
+                  </p>
+                  <p className="mt-4 text-xs text-content-muted">Source: {item.source}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-20 flex flex-col items-start gap-6 rounded-3xl bg-bg-elevated p-8 shadow-neu-raised sm:flex-row sm:items-center sm:justify-between sm:p-10">
+            <div>
+              <h2 className="text-h3 text-content-primary">Still weighing the two?</h2>
+              <p className="mt-2 max-w-xl text-small text-content-secondary">
+                Tell us where your rollout is and we will point you at the path that fits it.
+              </p>
+            </div>
+            <Button href="/contact" variant="secondary" className="w-full shrink-0 sm:w-auto">
+              Contact the team
+            </Button>
+          </div>
         </section>
       </main>
 
