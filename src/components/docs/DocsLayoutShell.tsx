@@ -8,7 +8,9 @@ import type { Heading, SidebarSection } from "@/lib/mdx";
 import { BackToTopButton } from "@/components/docs/BackToTopButton";
 import { DocsSidebar } from "@/components/docs/DocsSidebar";
 import { TableOfContents } from "@/components/docs/TableOfContents";
+import Link from "next/link";
 import { Navbar } from "@/components/layout/Navbar";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Breadcrumb } from "@/components/docs/Breadcrumb";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 
@@ -132,6 +134,32 @@ export function DocsLayoutShell({ nav, children }: DocsLayoutShellProps) {
           </div>
         </div>
       </div>
+
+      <footer className="border-t border-theme-border/20 print:hidden">
+        <div className="mx-auto flex max-w-[1800px] flex-wrap items-center gap-x-2 gap-y-1 px-6 py-4 lg:px-12">
+          <nav aria-label="Documentation footer" className="flex flex-wrap items-center">
+            {[
+              { href: "/docs", label: "Docs" },
+              { href: "/docs/api-reference/overview", label: "API" },
+              { href: "/docs/sdk/quick-start", label: "SDK" },
+              { href: "/terms", label: "Terms" },
+              { href: "/privacy", label: "Privacy" },
+            ].map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="flex min-h-11 items-center px-3 text-sm font-semibold text-content-secondary transition-colors duration-200 hover:text-theme-primary"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          <span className="ml-auto flex items-center gap-2 text-sm text-content-secondary">
+            Theme
+            <ThemeToggle />
+          </span>
+        </div>
+      </footer>
 
       <BackToTopButton />
 
