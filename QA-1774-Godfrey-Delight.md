@@ -5,8 +5,8 @@
 - **Date:** 2026-12-20
 - **Device, OS and browser:** Desktop, Windows, Google Chrome
 - **Wallet (only if used):** Not used
-- **Recording(s):** Pending — the required 20–30 minute screen recording was not available
-- **Discussion thread:** Pending — no Discussion thread was published
+- **Recording(s):** Not available — the tester could not record the desktop session
+- **Discussion thread:** https://github.com/OFFER-HUB/OFFER-HUB-Frontend/discussions/733
 
 ## Step results
 
