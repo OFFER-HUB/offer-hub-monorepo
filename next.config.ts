@@ -57,6 +57,11 @@ const nextConfig: NextConfig = {
         destination: "/docs/guide/withdrawals",
         permanent: true,
       },
+      {
+        source: "/docs/guide/scaffolder",
+        destination: "/docs/installation",
+        permanent: true,
+      },
     ];
   },
   async headers() {

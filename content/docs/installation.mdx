@@ -1,308 +1,209 @@
 ---
 title: Installation
-description: Set up OFFER-HUB Orchestrator locally — fast path with the setup wizard or manual Docker setup.
+description: Run the OFFER-HUB Orchestrator starter shell locally, or connect an existing marketplace to an Orchestrator with the SDK.
 order: 2
 section: Getting Started
 ---
 
-Choose the setup path that fits your workflow:
+The public [OFFER-HUB Orchestrator repository](https://github.com/OFFER-HUB/OFFER-HUB) is the starter shell you clone to build your own marketplace on top of the Orchestrator.
+
+Choose the setup path that fits your work:
 
 | Option | Best for | Time |
-|--------|----------|------|
-| [**Option 1 — Setup wizard**](#option-1-setup-wizard-recommended) | Hackathons, first-time setup, staging/production | ~2 min |
-| [Option 2 — Full local setup](#option-2-full-local-setup) | Custom environments, CI/CD pipelines, advanced control | ~10 min |
-| [Option 3 — SDK only](#option-3-using-the-sdk-only) | Integrating with an existing Orchestrator instance | ~1 min |
+| --- | --- | --- |
+| [Option 1 — Local setup](#option-1-local-setup) | First local run, development, testing | ~10 min |
+| [Option 2 — Self-hosting](#option-2-self-hosting) | Production deployment on your own infrastructure | See the guide |
+| [Option 3 — SDK only](#option-3-sdk-only) | Integrating a marketplace backend with a running Orchestrator | ~1 min |
 
----
-
-## Option 1: Setup Wizard <Badge variant="success">Recommended</Badge>
-
-`create-offer-hub-orchestrator` is a one-command interactive setup wizard. It configures your `.env`, runs database migrations, and bootstraps the platform user — so you can skip the manual steps entirely. For a full breakdown of each prompt, generated environment files, and the platform bootstrap step, see the [Scaffolder Guide](/docs/guide/scaffolder).
-
-<Callout type="tip">
-  This is the fastest way to get a working Orchestrator. Run the wizard, answer the prompts, and you'll have a running API in under 2 minutes.
-</Callout>
-
-### Step 1 — Clone and install
-
-<CommandLine>git clone https://github.com/OFFER-HUB/OFFER-HUB.git && cd OFFER-HUB && npm install</CommandLine>
-
-### Step 2 — Run the setup wizard
-
-<CommandLine>npx create-offer-hub-orchestrator</CommandLine>
-
-The wizard prompts for:
-
-| Prompt | Description |
-|--------|-------------|
-| API Port | Default: `4000` |
-| PostgreSQL URL | Use the **pooler** URL (port `6543`) for Supabase |
-| Redis URL | `redis://` or `rediss://` for TLS connections |
-| Payment provider | `crypto` (Stellar/USDC, default) or `airtm` |
-| Stellar network | `testnet` for development, `mainnet` for production |
-| Trustless Work API key | From [dapp.trustlesswork.com](https://dapp.trustlesswork.com) |
-| Trustless Work Webhook Secret | From your TW dashboard |
-| Public URL | Your server's HTTPS URL (used for webhook callbacks) |
-| Run migrations? | Yes — applies all pending DB migrations |
-| Generate API key? | Optional — requires the server to be running |
-
-The wizard then automatically:
-
-1. Generates a secure `OFFERHUB_MASTER_KEY`
-2. Generates a secure `WALLET_ENCRYPTION_KEY` (crypto mode)
-3. Writes `.env` with all values filled in
-4. Runs `prisma migrate deploy`
-5. Runs `npm run bootstrap` — creates the platform Stellar wallet and writes `PLATFORM_USER_ID` into `.env`
-
-### Step 3 — Start the API
-
-<CommandLine>npm run dev</CommandLine>
-
-The API starts on `http://localhost:4000`.
-
-### Step 4 — Verify installation
-
-<CommandLine>curl http://localhost:4000/api/v1/health</CommandLine>
-
-```json
-{
-  "status": "healthy",
-  "timestamp": "2026-02-25T12:00:00.000Z",
-  "services": {
-    "database": "connected",
-    "redis": "connected"
-  }
-}
-```
-
-<Callout type="warning">
-  **Back up `WALLET_ENCRYPTION_KEY` immediately.** If you lose it, all user wallets become unrecoverable. Store it in a secrets manager (Railway Variables, AWS Secrets Manager, or 1Password). Do not commit `.env` to git.
-</Callout>
-
-<Callout type="note">
-  The wizard is **idempotent for bootstrap** — safe to re-run. It will ask before overwriting an existing `.env`. Run with `testnet` first; switch to `mainnet` only when ready for production.
-</Callout>
-
----
-
-## Option 2: Full Local Setup
-
-Use this path when you need full manual control — custom Docker networks, CI/CD pipelines, or environments where running an interactive wizard isn't appropriate.
+## Option 1: Local setup
 
 ### Prerequisites
 
-- **Node.js** v20 or later ([nodejs.org](https://nodejs.org))
-- **npm** v10 or later
-- **Docker** and **Docker Compose** (for PostgreSQL and Redis)
-- A [Trustless Work](https://trustlesswork.com) API key (for escrow)
+- **Node.js** 20 or later
+- **npm** 10 or later
+- **Docker** and **Docker Compose** for PostgreSQL and Redis
+- A **Trustless Work** account for escrow operations
+- A **Stellar RPC** endpoint for the Stellar network you choose
 
-<Callout type="note">
-  You can also use managed services like [Supabase](https://supabase.com) for PostgreSQL and [Upstash](https://upstash.com) for Redis instead of Docker.
-</Callout>
-
-### Step 1 — Clone the Repository
+### Step 1 — Clone the starter shell
 
 <CommandLine>git clone https://github.com/OFFER-HUB/OFFER-HUB.git && cd OFFER-HUB</CommandLine>
 
-### Step 2 — Install Dependencies
+### Step 2 — Install dependencies
 
 <CommandLine>npm install</CommandLine>
 
-### Step 3 — Start Infrastructure
-
-Start PostgreSQL and Redis using Docker Compose:
+### Step 3 — Start PostgreSQL and Redis
 
 <CommandLine>docker compose up -d</CommandLine>
 
-This starts:
-- PostgreSQL on port `5432`
-- Redis on port `6379`
+This starts PostgreSQL on port `5432` and Redis on port `6379`.
 
-### Step 4 — Configure Environment
+### Step 4 — Configure the environment
 
-Copy the example environment file:
+Copy the example file:
 
 <CommandLine>cp .env.example .env</CommandLine>
 
-Edit `.env` with your values. The minimum required variables for local development:
+Use placeholder values until you have your own credentials:
 
 ```env
 # Server
 NODE_ENV=development
 PORT=4000
 
-# Database (Docker defaults)
-DATABASE_URL=postgresql://offerhub:offerhub_password@localhost:5432/offerhub_db
-DIRECT_URL=postgresql://offerhub:offerhub_password@localhost:5432/offerhub_db
+# Database
+DATABASE_URL=your-postgres-connection-string
+DIRECT_URL=your-direct-postgres-connection-string
 
-# Redis (Docker default)
-REDIS_URL=redis://localhost:6379
+# Redis
+REDIS_URL=your-redis-connection-string
 
-# Payment Provider
-PAYMENT_PROVIDER=crypto
-WALLET_ENCRYPTION_KEY=your-32-byte-hex-key
+# Authentication
+OFFERHUB_MASTER_KEY=your-master-key
+OFFERHUB_JWT_SECRET=your-jwt-secret
 
-# Master Key (for creating API keys)
-OFFERHUB_MASTER_KEY=your-secure-master-key
+# Trustless Work
+TRUSTLESS_API_KEY=your-trustless-api-key
+TRUSTLESS_WEBHOOK_SECRET=your-trustless-webhook-secret
 
-# Trustless Work (get from trustlesswork.com)
-TRUSTLESS_API_KEY=your_trustless_api_key
-TRUSTLESS_API_URL=https://dev.api.trustlesswork.com
-
-# Stellar (testnet defaults)
+# Stellar
 STELLAR_NETWORK=testnet
-STELLAR_HORIZON_URL=https://horizon-testnet.stellar.org
 STELLAR_USDC_ASSET_CODE=USDC
-STELLAR_USDC_ISSUER=GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5
+STELLAR_USDC_ISSUER=your-usdc-issuer
 ```
 
-<Callout type="warning">
-  Generate your `WALLET_ENCRYPTION_KEY` with: `openssl rand -hex 32`
-
-  Store this key securely — losing it makes wallet private keys unrecoverable.
+<Callout type="note">
+  The Orchestrator reads chain state through **Stellar RPC**. Select the network with `STELLAR_NETWORK`: `testnet` for the public sandbox or `mainnet` for production. Set `STELLAR_USDC_ISSUER` to the USDC issuer for that network.
 </Callout>
 
-### Step 5 — Run Database Migrations
+<Callout type="danger">
+  Never commit `.env` to version control or paste real credentials into docs, logs, or issues.
+</Callout>
 
-Generate the Prisma client and apply migrations:
+### Step 5 — Run database migrations
 
 <CommandLine>npm run prisma:generate && npm run prisma:migrate</CommandLine>
 
-### Step 6 — Bootstrap Platform User
-
-Create the internal platform user required for escrow operations:
-
-<CommandLine>npm run bootstrap</CommandLine>
-
-### Step 7 — Start the API
+### Step 6 — Start the Orchestrator
 
 <CommandLine>npm run dev</CommandLine>
 
 The API starts on `http://localhost:4000`.
 
-### Step 8 — Verify Installation
-
-Test that everything is working:
+### Step 7 — Verify the instance
 
 <CommandLine>curl http://localhost:4000/api/v1/health</CommandLine>
 
-You should see:
+The response reports the health status of the API and its dependencies.
 
-```json
-{
-  "status": "healthy",
-  "timestamp": "2026-02-25T12:00:00.000Z",
-  "services": {
-    "database": "connected",
-    "redis": "connected"
-  }
-}
-```
+## Bootstrap your API keys
 
----
+The operator sets a master key once, uses it to create the first API key with the `support` scope, then uses that key to create scoped keys for the marketplace backend.
 
-## Option 3: Using the SDK Only
+1. Set the master key in your environment:
 
-If you want to integrate with an existing OFFER-HUB Orchestrator instance (hosted by you or a partner), you only need the SDK:
+   ```env
+   OFFERHUB_MASTER_KEY=your-master-key
+   ```
 
-<CommandLine>npm install @offerhub/sdk</CommandLine>
+2. Create the first API key with the `support` scope. Use the master key once for this request:
 
-Then configure it in your code:
+   ```bash
+   curl -X POST "http://localhost:4000/api/v1/auth/api-keys" \
+     -H "Authorization: Bearer your-master-key" \
+     -H "Content-Type: application/json" \
+     -d '{"name": "Bootstrap support key", "scopes": ["support"]}'
+   ```
 
-```typescript
-import { OfferHubSDK } from '@offerhub/sdk';
+   Save `data.key` from the response. It is shown once.
 
-const sdk = new OfferHubSDK({
-  apiUrl: 'https://your-orchestrator-url.com',
-  apiKey: 'ohk_live_your_api_key'
-});
+3. Use the support-scoped key to create keys for your marketplace backend:
 
-// Create a user
-const user = await sdk.users.create({
-  externalUserId: 'user-123',
-  email: 'buyer@example.com'
-});
-```
+   ```bash
+   curl -X POST "http://localhost:4000/api/v1/auth/api-keys" \
+     -H "Authorization: Bearer ohk_live_your_support_key" \
+     -H "Content-Type: application/json" \
+     -d '{"name": "Marketplace backend", "scopes": ["read", "write"]}'
+   ```
 
-See the [SDK Guide](/docs/sdk/quick-start) for complete documentation.
+   Save `data.key`. This key has the format `ohk_live_...`.
 
----
+4. Exchange an API key for a 1-hour `ohk_tok_...` token when a short-lived credential is needed:
 
-## Creating Your First API Key
+   ```bash
+   curl -X POST "http://localhost:4000/api/v1/auth/api-keys/your_api_key_id/token" \
+     -H "Authorization: Bearer ohk_live_your_write_key"
+   ```
 
-Once the server is running, create an API key using your master key.
-
-### Option A: Using the CLI (Recommended)
-
-The `@offerhub/cli` is the fastest way to create an API key:
-
-<CommandLine>npm install -g @offerhub/cli</CommandLine>
-
-<CommandLine>offerhub keys create</CommandLine>
-
-This runs an interactive wizard that prompts for scopes and key name. See the [CLI Guide](/docs/guide/cli) for all available commands.
-
-### Option B: Using curl
-
-```bash
-curl -X POST http://localhost:4000/api/v1/auth/api-keys \
-  -H "Authorization: Bearer YOUR_OFFERHUB_MASTER_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"name": "My Marketplace", "scopes": ["read", "write"]}'
-```
-
-Response:
-
-```json
-{
-  "data": {
-    "id": "key_abc123",
-    "key": "ohk_live_xxxxxxxxxxxx",
-    "name": "My Marketplace",
-    "scopes": ["read", "write"]
-  }
-}
-```
-
-<Callout type="danger">
-  Save the `data.key` value immediately — it's only shown once. Use this key for all subsequent API calls.
+<Callout type="tip">
+  API keys authenticate the marketplace backend. End users use a user session JWT valid for 7 days, from email/password or wallet sign-in — both return the same JWT.
 </Callout>
 
----
+## Option 2: Self-hosting
+
+For production deployment on your own infrastructure, follow the [Self-Hosting guide](/docs/guide/self-hosting). It covers Docker, environment variables, migrations, network selection, and API key bootstrap.
+
+## Option 3: SDK only
+
+If you integrate with an Orchestrator that is already running, install the SDK:
+
+<CommandLine>npm install @offerhub/sdk@3.0.0</CommandLine>
+
+Configure it in your backend:
+
+```typescript
+import { OfferHubSDK } from "@offerhub/sdk";
+
+const sdk = new OfferHubSDK({
+  apiUrl: "https://your-orchestrator-url.example.com",
+  apiKey: "ohk_live_your_api_key_here",
+});
+
+const user = await sdk.users.create({
+  externalUserId: "your-user-123",
+  email: "buyer@example.com",
+  type: "BUYER",
+});
+```
+
+For user-scoped calls, create a client from the user's session JWT:
+
+```typescript
+const userSdk = sdk.asUser("your-user-session-jwt");
+```
+
+See [SDK Quick Start](/docs/sdk/quick-start) for the full resource list.
+
+## CLI (optional)
+
+The published CLI package is `@offerhub/cli` 1.0.0. Use it to manage API keys from your terminal:
+
+<CommandLine>npm install -g @offerhub/cli@1.0.0 && offerhub keys create</CommandLine>
+
+See the [CLI guide](/docs/guide/cli).
 
 ## Troubleshooting
 
-### Database Connection Failed
+### Database connection failed
 
-Make sure Docker is running and the containers are up:
+Check that Docker is running and the containers are up:
 
 <CommandLine>docker compose ps</CommandLine>
 
-If containers aren't running, start them:
+### Port already in use
 
-<CommandLine>docker compose up -d</CommandLine>
+Change `PORT` in `.env` or stop the service that uses port `4000`.
 
-### Prisma Migration Errors
+### API key rejected
 
-If you see migration errors, try resetting the database:
-
-<CommandLine>npm run prisma:migrate reset</CommandLine>
-
-<Callout type="warning">
-  This deletes all data. Only use in development.
-</Callout>
-
-### Port Already in Use
-
-If port 4000 is already in use, change the `PORT` in your `.env` file or stop the conflicting service.
-
----
+Check that the `Authorization` header uses `Bearer` and that the key was copied without spaces or newlines.
 
 ## Next Steps
 
-- [Scaffolder Guide](/docs/guide/scaffolder) — In-depth reference for `create-offer-hub-orchestrator`
-- [Configuration](/docs/configuration) — Learn about all environment variables
-- [Quick Start](/docs/guide/quick-start) — Create your first user and order
-- [CLI Guide](/docs/guide/cli) — Manage API keys and configuration
-- [API Reference](/docs/api-reference/overview) — Explore all endpoints
-- [SDK Guide](/docs/sdk/quick-start) — Integrate using TypeScript
+- [Configuration](/docs/configuration) — Environment variable reference with placeholder values
+- [Self-Hosting](/docs/guide/self-hosting) — Production deployment and API key bootstrap
+- [Quick Start](/docs/guide/quick-start) — Create your first order
+- [CLI](/docs/guide/cli) — Manage API keys (`@offerhub/cli` 1.0.0)
+- [SDK Quick Start](/docs/sdk/quick-start) — Use `@offerhub/sdk` 3.0.0
+- [API Reference](/docs/api-reference/overview) — REST API documentation
