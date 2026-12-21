@@ -41,7 +41,7 @@ export function EvolutionTimelineView() {
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.3 }}
           className="mb-4 text-center"
         >
           <span
@@ -60,7 +60,7 @@ export function EvolutionTimelineView() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.1 }}
+          transition={{ duration: 0.3, delay: 0.1 }}
           className="mb-3 text-center text-2xl md:text-h2 font-bold tracking-tight text-content-primary"
         >
           Evolution Timeline
@@ -70,7 +70,7 @@ export function EvolutionTimelineView() {
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
+          transition={{ duration: 0.3, delay: 0.2 }}
           className="mx-auto mb-10 max-w-xl text-center text-sm md:text-base text-content-secondary"
         >
           Every milestone, every decision - the definitive visual guide to where
@@ -81,7 +81,7 @@ export function EvolutionTimelineView() {
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.3 }}
+          transition={{ duration: 0.3, delay: 0.3 }}
           className={`mb-10 grid grid-cols-2 gap-4 rounded-2xl border border-[var(--color-border)] bg-bg-base p-5 sm:grid-cols-4 ${NEU_ELEVATED}`}
         >
           {[
@@ -113,7 +113,7 @@ export function EvolutionTimelineView() {
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.35 }}
+          transition={{ duration: 0.3, delay: 0.35 }}
           className={`mb-14 flex gap-2 overflow-x-auto rounded-2xl border border-[var(--color-border)] bg-bg-base p-3 md:flex-wrap md:justify-center ${NEU_SUNKEN}`}
         >
           {DOMAINS.map((domainOption) => {
@@ -152,7 +152,7 @@ export function EvolutionTimelineView() {
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
+          transition={{ duration: 0.3, delay: 0.2 }}
           className="mt-16 flex flex-col items-start gap-3 text-xs text-content-muted sm:items-center md:flex-row md:flex-wrap md:justify-center md:gap-6"
         >
           {[

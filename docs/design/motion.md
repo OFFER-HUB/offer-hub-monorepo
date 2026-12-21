@@ -40,7 +40,16 @@ This document defines the animation system for OFFER-HUB. Movement should feel o
 
 ## Standard Keyframes
 
-All keyframes are defined in `globals.css` for consistency.
+Shared entrance animations are defined once, in `tailwind.config.ts` (`keyframes` + `animation`), and used as classes:
+
+| Class | Duration | Use |
+|:------|:---------|:----|
+| `animate-fadeIn` | 300ms | Fade in (heroes, overlays) |
+| `animate-fadeInUp` | 300ms | Enter from below (cards, menus) |
+| `animate-fadeInScale` | 300ms | Enter with a slight scale (popovers) |
+| `animate-dropdownIn` | 200ms | Small dropdowns |
+
+Do not redefine one of these names in `globals.css` or a component: a second `@keyframes fadeIn` or `.animate-fadeIn` silently overrides the first (this is how the hero ended up at 600ms instead of 300ms). Component-specific loops (`blockchainPulse`, `rotate-border`, `marquee-vertical`) keep their own single definition. The CSS blocks below show what each keyframe does.
 
 ### 1. fadeInUp
 
@@ -507,14 +516,14 @@ Always respect user preferences for reduced motion:
 }
 ```
 
-**Implementation:**
-```tsx
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+This block lives in `globals.css` and covers every CSS animation and transition. Two things it cannot reach are handled in `ThemeProvider`:
 
-<div className={prefersReducedMotion ? '' : 'animate-fadeInUp'}>
-  Content
-</div>
-```
+- **framer-motion:** the app-wide `<MotionConfig reducedMotion="user" skipAnimations={…}>` jumps every motion component to its final state. `reducedMotion="user"` alone would still play opacity fades.
+- **Theme switch:** the circular ripple uses `element.animate()`, which ignores CSS. With reduced motion the theme switches instantly. Otherwise the ripple is 500ms (`THEME_RIPPLE_MS`), and `body` has no color transition of its own, so the whole switch stays under 600ms.
+
+Add `motion-reduce:animate-none` to entrance classes so content is fully visible at rest.
+
+**Durations in `src/`:** 200ms (hover, press, small popovers), 300ms (enter) and at most 600ms. Only infinite ambient loops (pulses, marquee, floating error card) run longer, and the reduced-motion rules stop them.
 
 ---
 
@@ -530,7 +539,7 @@ When adding animations:
 - [ ] Staggered animations cap delay at 500ms
 - [ ] Hover states have smooth transitions (200ms)
 - [ ] Loading states use pulse or spin
-- [ ] Keyframes are defined in `globals.css`
+- [ ] Keyframes are defined once (shared ones in `tailwind.config.ts`)
 
 ---
 

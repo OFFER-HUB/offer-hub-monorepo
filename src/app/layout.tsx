@@ -167,7 +167,7 @@ export default function RootLayout({
         <Button
           href="#main-content"
           size="lg"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-6 focus:left-6 focus:z-[9999]"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-6 focus:left-6 focus:z-[9999] focus:h-12 focus:px-5"
         >
           Skip to main content
         </Button>
