@@ -6,10 +6,10 @@
 
 export interface OpenApiParameterSpec {
   name: string;
-  in: "path" | "query";
+  in: "path" | "query" | "header";
   required: boolean;
   description: string;
-  schema: { type: string; enum?: string[] };
+  schema: { type: string; enum?: string[]; pattern?: string; example?: string };
 }
 
 export interface OpenApiMediaType {
@@ -59,7 +59,7 @@ interface RawOperation {
     in: string;
     required?: boolean;
     description?: string;
-    schema?: { type: string; enum?: string[] };
+    schema?: { type: string; enum?: string[]; pattern?: string; example?: string };
   }>;
   requestBody?: {
     required?: boolean;
@@ -96,10 +96,10 @@ export function parseOpenApiSpec(spec: RawOpenApiDocument): OpenApiCategory[] {
       }
 
       const parameters: OpenApiParameterSpec[] = (op.parameters ?? [])
-        .filter((p) => p.in === "path" || p.in === "query")
+        .filter((p) => p.in === "path" || p.in === "query" || p.in === "header")
         .map((p) => ({
           name: p.name,
-          in: p.in as "path" | "query",
+          in: p.in as "path" | "query" | "header",
           required: !!p.required,
           description: p.description ?? "",
           schema: p.schema ?? { type: "string" },
