@@ -1,0 +1,108 @@
+---
+title: Verify your identity
+description: Verify with BlindPay so you can withdraw to your bank.
+order: 34
+section: Guides
+---
+
+<Callout type="note">
+  This guide describes the identity verification you complete in the OFFER-HUB app before you can withdraw your earnings to a local bank account. It covers the four supported corridors — Brazil (`BR`), Mexico (`MX`), Argentina (`AR`) and Colombia (`CO`). Last verified: December 20, 2026.
+</Callout>
+
+## Why verification is needed
+
+OFFER-HUB pays your released earnings in USDC to a bank account in your country through BlindPay. Before BlindPay can move money to a bank, it has to know who you are. Verification confirms your identity and links it to the payout account you add later.
+
+You only need to verify once. After you are verified, every order you complete can be withdrawn without re-verifying, as long as your bank details stay in your country's supported corridor.
+
+<Callout type="tip">
+  Complete verification early — even before you have an order ready to withdraw. It removes the most common blocker between finishing work and receiving payment.
+</Callout>
+
+## Before you start
+
+Have these ready before you begin:
+
+| Item | What it is |
+| --- | --- |
+| Government ID document | A clear, unexpired photo of your ID (national ID, passport or equivalent). |
+| Selfie | A live selfie to match against your ID. |
+| Tax ID | Your country's tax identifier (see [Country notes](#country-notes)). |
+| Colombia: extra documents | Proof of address and proof of source of funds (see below). |
+
+Use a well-lit room and make sure nothing is blurry, cropped or covered. BlindPay rejects documents that are hard to read, which adds review time.
+
+## Step by step
+
+The verification flow is a short wizard: choose your country, confirm your details, upload your document, and accept the terms.
+
+<Steps
+  items={[
+    "Open Settings and find the Identity verification (KYC) card, then select Complete KYC.",
+    "Choose your payout country: Brazil (BR), Mexico (MX), Argentina (AR) or Colombia (CO).",
+    "Fill in Personal Details, then continue to Address & Tax to enter your tax ID and address.",
+    "On Identity Document, choose your document type and upload your selfie and document photos.",
+    "Review your information and select Submit Verification.",
+    "Accept BlindPay's terms — this opens in a new tab and returns you to Settings when done."
+  ]}
+/>
+
+<Callout type="note">
+  Colombia requires enhanced verification: the wizard adds an Enhanced Compliance step for proof of address, proof of source of funds and purpose of transactions.
+</Callout>
+
+## Verification states
+
+Your account shows one of these states while BlindPay reviews your details:
+
+| State | Meaning | What to do |
+| --- | --- | --- |
+| Not started | You have not begun verification. | Start the wizard from your account settings. |
+| Terms pending | You must accept the terms before review starts. | Open the verification screen and accept the terms. |
+| Verifying | BlindPay is reviewing your documents. | Wait; no action needed. Review can take a few minutes to a few days. |
+| More info needed | BlindPay needs additional documents or a clearer upload. | Open the request and upload what is asked for. |
+| Verified | Your identity is confirmed. | You can add a bank account and withdraw. |
+| Not approved | Verification was rejected. | Read the reason, fix it, and submit again. |
+
+## If BlindPay asks for more information
+
+Sometimes BlindPay cannot finish from the first upload. When that happens, your state changes to **More info needed** and you receive a request with exactly what is missing.
+
+- Open the request and read the reason carefully.
+- Re-upload only the documents named in the request — do not send unrelated files.
+- Make sure the ID is fully visible, with no glare, and that the selfie is taken in good light.
+
+<Callout type="tip">
+  Re-submitting the same blurry photo will be rejected again. Retake the photo rather than reusing an old one.
+</Callout>
+
+## Country notes
+
+The tax ID and documents differ by country. Use the one for the country where your bank account is held.
+
+| Country | Tax ID | ID document | Extra documents |
+| --- | --- | --- | --- |
+| Brazil (BR) | CPF | Government ID | — |
+| Mexico (MX) | RFC or CURP | Government ID | — |
+| Argentina (AR) | CUIT or CUIL | Government ID | — |
+| Colombia (CO) | cédula | Cédula de ciudadanía | Proof of address and proof of source of funds |
+
+<Callout type="warning">
+  The country you choose for verification must match the country of the bank account you add later. You cannot verify as one country and withdraw to a bank in another.
+</Callout>
+
+## Troubleshooting
+
+| Problem | Likely cause | Fix |
+| --- | --- | --- |
+| Document upload fails | File too large or unsupported format | Use a clear PNG/JPEG/WebP/PDF file up to 10 MB and retry. |
+| Selfie does not match ID | Photo taken from an old ID or bad angle | Retake with the same document, facing the camera. |
+| Stuck on "Verifying" | Review in progress | Wait for BlindPay; no action needed until the state changes. |
+| Rejected as "Not approved" | Document unreadable or expired | Read the reason, correct it, and submit again. |
+| No bank options after verifying | Country mismatch | Make sure the bank account country matches your verified country. |
+
+## Related guides
+
+- [Connect a wallet](/docs/guide/connect-a-wallet) — connect a Stellar wallet to sign payouts.
+- [Withdraw to your bank](/docs/guide/withdraw-to-your-bank) — the next step after verification.
+- [Orders guide](/docs/guide/orders) — how an order reaches the point where you can withdraw.
