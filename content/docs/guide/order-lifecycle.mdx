@@ -1,0 +1,136 @@
+---
+title: How an OFFER-HUB order works
+description: From agreement to payout — how escrow, deliveries, deadlines and disputes protect clients and freelancers.
+order: 18
+section: Guides
+---
+
+<Callout type="note">
+  This guide describes how orders work in the **OFFER-HUB** marketplace app for **Clients** (Hiring mode) and **Freelancers** (Working mode). If you are integrating the underlying orchestrator API or SDK directly (which uses `buyer` and `seller` terminology), see the [Orders Guide](/docs/guide/orders), [Escrow Guide](/docs/guide/escrow), and [Disputes Guide](/docs/guide/disputes).
+</Callout>
+
+## Overview
+
+When a Client hires a Freelancer on OFFER-HUB, both sides agree on the exact scope, acceptance criteria, revision rounds, and review window before any money moves. Once the Client funds the order, the USDC amount is locked in a non-custodial Soroban smart contract escrow on Stellar — nobody, including OFFER-HUB, can take those funds unilaterally, and every transition from delivery to payout or refund follows strict, time-boxed rules.
+
+## The lifecycle at a glance
+
+```mermaid
+stateDiagram-v2
+    [*] --> AwaitingPayment: Order created
+    AwaitingPayment --> Expired: 72h unpaid (paymentDueAt)
+    AwaitingPayment --> SecuringFunds: Client starts payment
+    SecuringFunds --> Cancelled: Stalled > 30 min (Cancel)
+    SecuringFunds --> InProgress: Escrow funded on-chain
+
+    InProgress --> Cancelled: +24h past deliveryDueAt (Late refund claim)
+    InProgress --> InReview: Freelancer submits Delivery #1
+    InProgress --> InDispute: Dispute opened
+
+    InReview --> ChangesRequested: Client requests changes (max 2 rounds)
+    ChangesRequested --> InReview: Freelancer submits Delivery #n+1
+    InReview --> Completed: Client approves or reviewEndsAt claim
+    InReview --> InDispute: Dispute opened
+    ChangesRequested --> InDispute: Dispute opened
+
+    InDispute --> Completed: Resolved (Release / Split)
+    InDispute --> Refunded: Resolved (Refund)
+```
+
+| API status | UI label | Who acts next | Deadline |
+|---|---|---|---|
+| `ORDER_CREATED` | **Awaiting payment** | Client funds the escrow | `72h` (`paymentDueAt`) → **Expired** |
+| `ESCROW_CREATING` / `ESCROW_FUNDING` | **Securing funds** | Client / system | Stalled `> 30 min` → Retry or Cancel |
+| `IN_PROGRESS` | **In progress** | Freelancer delivers | `deliveryDueAt`; `+24h` late → Client may cancel & refund |
+| `DELIVERED` | **In review** | Client approves or requests changes | `reviewEndsAt` (`5 days`, `7` if `> $500.00 USDC`, `+3 days` once) → Ready to claim |
+| `REVISION_REQUESTED` | **Changes requested** | Freelancer resubmits | `revisionDueAt` (`>= 2 days`), max `2` rounds |
+| `DISPUTED` | **In dispute** | Respondent, then arbiter | Respond `4 days` or opener wins; evidence closes day `7` |
+| `COMPLETED` | **Completed** | Both review | `7 days` |
+| `REFUNDED` / `CANCELLED` / `EXPIRED` | **Refunded** / **Cancelled** / **Expired** | Nobody | — |
+
+## 1. Agree before paying
+
+Before any payment is made, the **Order** locks in the terms of the **Job** / **Proposal** or **Service** / **Request**:
+
+- **Deliverables and acceptance criteria** — `1–10` concrete criteria that define what "done" means.
+- **Revisions and review window** — the agreed revision allowance (up to `2` rounds) and review duration (`5 days`, or `7 days` for orders over `$500.00 USDC`).
+- **Request acceptance window** — when a Client sends a **Request** for a **Service**, the Freelancer has `48h` to accept before it expires.
+- **Payment window** — once an order is in **Awaiting payment**, the Client has `72h` (`paymentDueAt`) to fund the escrow. If the deadline passes without payment, OFFER-HUB closes the order as **Expired** (`EXPIRED`) because no funds were ever locked.
+
+## 2. Funds are locked in escrow
+
+When the Client pays, the order enters **Securing funds** while OFFER-HUB deploys and funds the Stellar Soroban escrow contract with the agreed USDC amount (for example, `$300.00 USDC`).
+
+- **Stall recovery** — if escrow creation or funding stalls for more than `30 min`, the Client can **Retry** or **Cancel**.
+- **Non-custodial lock** — once funded, the USDC sits in the smart contract on-chain, not in OFFER-HUB's database.
+- **Who can move funds** — funds only move through Client approval, a timed claim when a party goes silent, or a resolved **Dispute**.
+
+## 3. Delivering work
+
+In **In progress**, the Freelancer submits **Delivery #n** to move the order forward. Every delivery includes:
+
+- **Previews** — visible to the Client during review so they can verify the work.
+- **One final package** — kept private and locked until payment is released.
+- **On-chain fingerprint** — OFFER-HUB computes the **SHA-256** hash of the final package, stores it in the database, and records it as on-chain milestone evidence.
+- **Delivery note & checklist** — a summary note with every agreed acceptance criterion checked off.
+
+<Callout type="warning">
+  Deliveries are **immutable**: once submitted, a delivery cannot be edited or deleted. Corrections create **Delivery #n+1**. Once any delivery exists on an order, refunds can only happen through a **Dispute**.
+</Callout>
+
+## 4. Review and changes
+
+Submitting a delivery moves the order to **In review** and starts the `reviewEndsAt` timer (`5 days`, or `7 days` for orders above `$500.00 USDC`). If the Client needs more time, they can extend the review window by `+3 days` once.
+
+During **In review**, the Client has three options:
+
+1. **Approve & release** — releases the escrow to the Freelancer, unlocks the final package for the Client, and moves the order to **Completed**. Both sides then have `7 days` to leave a review.
+2. **Request changes** — moves the order to **Changes requested**, flagging the specific acceptance criteria that need work. The Freelancer gets `revisionDueAt` (at least `2 days`) to submit **Delivery #n+1**, up to a maximum of `2` revision rounds.
+3. **Open a dispute** — if the delivery does not meet the agreed acceptance criteria and cannot be resolved through revisions.
+
+## 5. When someone goes silent
+
+OFFER-HUB handles inactivity differently depending on whether funds are locked in escrow:
+
+- **No funds locked** (`48h` Request acceptance, `72h` payment window, Job deadline) — OFFER-HUB closes the expired item automatically with no on-chain transaction needed.
+- **Client silent during review** — if `reviewEndsAt` expires without approval or a change request, the order status becomes **Ready to claim**. The Freelancer signs one click (`TIMEOUT_CLAIM`) and the platform resolves `100%` of the escrow to the Freelancer.
+- **Freelancer late** — if `deliveryDueAt` passes plus a `24h` grace period with no delivery submitted, the Client can sign one click (`LATE_REFUND_CLAIM`) to cancel the order and receive a `100%` refund.
+- **Dispute respondent silent** — if the respondent does not reply within `4 days` of a dispute opening, the opener wins automatically.
+- **Payout signature** — only the Freelancer can sign their own payout transaction (OFFER-HUB never pre-signs or custodies payouts); the system sends reminders at `1`, `3`, and `7 days`.
+
+## 6. Disputes
+
+Either party can open a **Dispute** when a funded order hits an impasse — such as a missed deadline with an existing delivery, unmet acceptance criteria, or unresponsiveness.
+
+- **Response deadline** — the respondent has `4 days` to reply; if they stay silent, the opener wins.
+- **Evidence window** — both sides can submit supporting evidence until **day 7**, when evidence closes.
+- **Possible outcomes** — **Full release** (to the Freelancer), **Full refund** (to the Client), or **Split** (divided between both parties).
+- **Public resolution log** — resolved disputes are recorded in the public resolution log so outcomes remain transparent and verifiable.
+
+## 7. Getting paid
+
+Once the escrow releases to the Freelancer's OFFER-HUB **Wallet**, the USDC is immediately available:
+
+- Keep funds in your Stellar **Wallet** — see the [Wallets Guide](/docs/guide/wallets).
+- Withdraw USDC to a supported local bank account — see [Seller Bank Payouts (BlindPay)](/docs/guide/withdrawals).
+
+## Protections summary
+
+| Risk | Protection | Who it protects |
+|---|---|---|
+| Client disappears after work is delivered | Locked `reviewEndsAt` window + `TIMEOUT_CLAIM` (`100%` release on one Freelancer signature) | **Freelancer** |
+| Freelancer misses deadline without delivering | `deliveryDueAt` + `24h` grace → `LATE_REFUND_CLAIM` (`100%` refund) | **Client** |
+| Client takes final files without paying | Previews shown during review; final package stays locked until release; `SHA-256` fingerprint recorded on-chain | **Freelancer** |
+| Freelancer edits or swaps delivered files | Deliveries are immutable (`Delivery #n+1` for revisions) with on-chain `SHA-256` evidence | **Both** |
+| Moving goalposts or unlimited revisions | `1–10` acceptance criteria locked before payment; max `2` revision rounds (`>= 2 days` each) | **Freelancer** |
+| Silent respondent in a dispute | `4-day` response deadline (opener wins on silence) + `7-day` evidence close | **Both** |
+| Stalled escrow creation or funding | `30-min` stall threshold with **Retry** or **Cancel** | **Client** |
+| Platform custody or unilateral seizure | Funds held in Stellar Soroban smart contract escrow; only valid transitions or user signatures move funds | **Both** |
+
+## Related guides
+
+- [Escrow Guide](/docs/guide/escrow) — Smart contract escrow mechanics and on-chain balance flows
+- [Disputes Guide](/docs/guide/disputes) — Dispute lifecycle, evidence, and resolution APIs
+- [Wallets Guide](/docs/guide/wallets) — Invisible Stellar wallets and USDC balances
+- [Seller Bank Payouts (BlindPay)](/docs/guide/withdrawals) — Withdraw released USDC to a local bank account
+- [Orders Guide](/docs/guide/orders) — Integrator API/SDK order state machine reference
