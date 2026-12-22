@@ -21,7 +21,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/docs/sdk/quick-strt",
 }));
 
-import NotFound, { suggestDocsPages } from "../not-found";
+import NotFound, { metadata, suggestDocsPages } from "../not-found";
 import ContactPage from "../contact/page";
 
 describe("site shell (#1742)", () => {
@@ -35,7 +35,7 @@ describe("site shell (#1742)", () => {
       expect(screen.getByRole("link", { name: label })).toBeTruthy();
     }
     expect(screen.getByRole("link", { name: "SDK Quick Start" })).toBeTruthy();
-    expect(document.title).toBe("Page not found | OFFER-HUB");
+    expect(metadata.title).toBe("Page not found");
   });
 
   it("suggestDocsPages only suggests for /docs misses, capped at 3", () => {
