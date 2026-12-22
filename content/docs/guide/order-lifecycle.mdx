@@ -6,14 +6,14 @@ section: Guides
 ---
 
 <Callout type="note">
-  This guide describes the OfferHub marketplace app. If you integrate the
+  This guide describes the OFFER-HUB marketplace app. If you integrate the
   Orchestrator API, the [Escrow Guide](/docs/guide/escrow) is the
   integrator-facing reference.
 </Callout>
 
 ## Overview
 
-Every OfferHub order protects both sides the same way: the client locks the money in a Soroban escrow contract before work starts, and nobody - including OfferHub - can take it from there. Client and freelancer agree on the scope first, then the freelancer delivers, the client reviews, and the escrow releases the payment.
+Every OFFER-HUB order protects both sides the same way: the client locks the money in a Soroban escrow contract before work starts, and nobody - including OFFER-HUB - can take it from there. Client and freelancer agree on the scope first, then the freelancer delivers, the client reviews, and the escrow releases the payment.
 
 ## The lifecycle at a glance
 
@@ -59,7 +59,7 @@ When the client pays, the amount is locked in a Soroban escrow contract on Stell
 
 - The client cannot pull the money back unilaterally.
 - The freelancer cannot take it before delivering.
-- OfferHub itself never holds the funds; it only acts on the rules both sides agreed to.
+- OFFER-HUB itself never holds the funds; it only acts on the rules both sides agreed to.
 
 If creating or funding the escrow stalls for more than 30 minutes, the client can retry or cancel.
 
@@ -104,7 +104,7 @@ Resolutions are published in the public resolution log. Once a delivery exists, 
 
 ## 7. Getting paid
 
-When the order completes, the escrow releases to the freelancer's wallet. From there the freelancer can keep the USDC or withdraw it to a bank account. See [Withdraw to your bank](/docs/guide/withdraw-to-your-bank).
+When the order completes, the escrow releases to the freelancer's wallet. From there the freelancer can keep the USDC or withdraw it to a bank account. See [Withdrawals](/docs/guide/withdrawals).
 
 ## Protections summary
 
@@ -115,7 +115,7 @@ When the order completes, the escrow releases to the freelancer's wallet. From t
 | Client is silent after delivery | Freelancer claims the payment after the review window | Freelancer      |
 | Work does not match the scope   | Changes requested, then dispute with evidence         | Client          |
 | Disagreement                    | Dispute with deadlines and a public resolution log    | Both            |
-| Funds mismanaged                | Soroban escrow; OfferHub never holds the money        | Both            |
+| Funds mismanaged                | Soroban escrow; OFFER-HUB never holds the money        | Both            |
 
 _Last verified: December 2026_
 
@@ -124,4 +124,4 @@ _Last verified: December 2026_
 - [Escrow Guide](/docs/guide/escrow)
 - [Disputes Guide](/docs/guide/disputes)
 - [Wallets](/docs/guide/wallets)
-- [Withdraw to your bank](/docs/guide/withdraw-to-your-bank)
+- [Withdrawals](/docs/guide/withdrawals)
