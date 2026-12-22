@@ -1,4 +1,4 @@
-﻿---
+---
 title: Users Endpoints
 description: Create marketplace users in the OFFER-HUB Orchestrator.
 order: 52
@@ -18,9 +18,9 @@ Creates a marketplace user.
 <ParamTable
   label="Create user request body"
   fields={[
+    { name: "externalUserId", type: "string", required: true, description: "Your marketplace's own ID for this user; unique platform-wide." },
     { name: "type", type: "UserType", required: false, description: "User role in your marketplace.", enum: ["BUYER", "SELLER", "BOTH"], defaultValue: "\"BOTH\"" },
-    { name: "email", type: "string", required: false, description: "User email address (optional)." },
-    { name: "externalUserId", type: "string", required: false, description: "Your marketplace's external user identifier (optional)." }
+    { name: "email", type: "string", required: false, description: "User email address (optional)." }
   ]}
 />
 

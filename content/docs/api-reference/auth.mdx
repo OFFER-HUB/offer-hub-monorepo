@@ -1,4 +1,4 @@
-﻿---
+---
 title: Auth Endpoints
 description: API key management and user authentication endpoints for the OFFER-HUB Orchestrator.
 order: 51
@@ -99,15 +99,20 @@ Lists API keys. **Auth:** `support` scope. Key values are never returned after c
 <ResponseSchema
   label="List API keys response (200 OK)"
   fields={[
-    { name: "data", type: "object[]", required: true, description: "API key records (metadata only, no key value)." },
-    { name: "data[].id", type: "string", required: true, description: "API key ID." },
-    { name: "data[].name", type: "string", required: true, description: "Key label." },
-    { name: "data[].scopes", type: "string[]", required: true, description: "Scopes stored for the key." }
+    { name: "data", type: "object", required: true, description: "Response envelope." },
+    { name: "data.data", type: "object[]", required: true, description: "API key records (metadata only, no key value)." },
+    { name: "data.data[].id", type: "string", required: true, description: "API key ID." },
+    { name: "data.data[].name", type: "string", required: true, description: "Key label." },
+    { name: "data.data[].scopes", type: "string[]", required: true, description: "Scopes stored for the key." },
+    { name: "data.pagination", type: "object", required: false, description: "Pagination metadata when present (see SDK types)." }
   ]}
   example={{
-    data: [
-      { id: "key_example", name: "Marketplace backend", scopes: ["read", "write"] }
-    ]
+    data: {
+      data: [
+        { id: "key_example", name: "Marketplace backend", scopes: ["read", "write"] }
+      ],
+      pagination: { hasMore: false, nextCursor: null }
+    }
   }}
 />
 
@@ -165,9 +170,11 @@ Returns the current API key context. **Auth:** valid API key / token.
 <ResponseSchema
   label="Current context response (200 OK)"
   fields={[
-    { name: "data", type: "object", required: true, description: "Current API key context, including key identity and scopes. See @offerhub/sdk 3.0.0 types for the full shape." }
+    { name: "data.apiKeyId", type: "string", required: true, description: "API key ID for the current credential context." },
+    { name: "data.apiKeyName", type: "string", required: false, description: "API key name when available.", nullable: true },
+    { name: "data.scopes", type: "string[]", required: true, description: "Scopes granted to the current credential." }
   ]}
-  example={{ data: { id: "key_example", scopes: ["read", "write"] } }}
+  example={{ data: { apiKeyId: "key_example", apiKeyName: "Marketplace backend", scopes: ["read", "write"] } }}
 />
 
 ## User authentication (hybrid)
@@ -189,11 +196,10 @@ Wallet sign-in and email/password sign-in produce the **same session JWT** (7 da
       label: "TypeScript SDK (3.0.0)",
       language: "typescript",
       code: `import { OfferHubSDK } from "@offerhub/sdk";
-// Use Stellar Wallets Kit (Freighter/Varial, Lobstr, xBull) in the client UI.
+// Client side: sign with Stellar Wallets Kit (Freighter/Varial, Lobstr, xBull).
 
 const sdk = new OfferHubSDK({
   apiUrl: process.env.OFFERHUB_API_URL!,
-  apiKey: process.env.OFFERHUB_API_KEY!,
 });
 
 const challenge = await sdk.auth.walletChallenge({
@@ -206,7 +212,12 @@ const session = await sdk.auth.walletVerify({
   // challenge + signature payload (see @offerhub/sdk 3.0.0 types)
 });
 
-const userSdk = sdk.asUser(session.token); // 7-day user session JWT`
+// Server side: use the 7-day session JWT with your API-key client.
+const serverSdk = new OfferHubSDK({
+  apiUrl: process.env.OFFERHUB_API_URL!,
+  apiKey: process.env.OFFERHUB_API_KEY!,
+});
+const userSdk = serverSdk.asUser(session.token);`
     }
   ]}
 />
@@ -251,3 +262,4 @@ const userSdk = sdk.asUser(session.token); // 7-day user session JWT`
 - [Users Endpoints](/docs/api-reference/users)
 - [Wallets Guide](/docs/guide/wallets)
 - [SDK Configuration](/docs/sdk/configuration)
+
