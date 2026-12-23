@@ -253,7 +253,8 @@ import { Button } from "@/components/ui/Button";
 ```
 
 Use `size="sm"`, `size="md"` (the default), or `size="lg"` for the shared
-36px, 44px, and 48px control heights. Pass `href` to render a Next.js link,
+36px, 44px, and 48px control heights. `sm` grows to 44px below the `sm`
+breakpoint, so every button is still a 44×44px tap target on phones. Pass `href` to render a Next.js link,
 and use `leadingIcon`, `trailingIcon`, or `loading` for the corresponding
 button affordances.
 

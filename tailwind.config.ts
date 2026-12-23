@@ -66,13 +66,26 @@ const config: Config = {
           from: { opacity: "0" },
           to: { opacity: "1" },
         },
+        fadeInScale: {
+          from: { opacity: "0", transform: "scale(0.96)" },
+          to: { opacity: "1", transform: "scale(1)" },
+        },
+        dropdownIn: {
+          from: { opacity: "0", transform: "translateY(-8px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
         shimmer: {
           "100%": { transform: "translateX(100%)" },
         },
       },
+      // The only definition of these animations (globals.css no longer repeats
+      // them). Motion scale: 200ms hover/press and small popovers, 300ms enter,
+      // 600ms max. The reduced-motion block in globals.css cancels them.
       animation: {
-        fadeInUp: "fadeInUp 400ms ease-out both",
+        fadeInUp: "fadeInUp 300ms ease-out both",
         fadeIn: "fadeIn 300ms ease-out both",
+        fadeInScale: "fadeInScale 300ms ease-out both",
+        dropdownIn: "dropdownIn 200ms ease-out both",
         shimmer: "shimmer 1.5s ease-in-out infinite",
       },
       boxShadow: {

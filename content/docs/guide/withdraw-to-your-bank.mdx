@@ -1,0 +1,121 @@
+---
+title: Withdraw to your bank
+description: Move your released earnings to a local bank account in Brazil, Mexico, Argentina or Colombia.
+order: 36
+section: Guides
+---
+
+<Callout type="note">
+  This guide covers withdrawing your released USDC earnings to a local bank account through BlindPay. Supported corridors: Brazil (`BR`), Mexico (`MX`), Argentina (`AR`) and Colombia (`CO`). Last verified: December 20, 2026.
+</Callout>
+
+## Two ways to move your funds
+
+Your earnings are held in your own Stellar wallet, not in an OFFER-HUB account:
+
+| Option | How it works |
+| --- | --- |
+| Bank payout after release | When a client releases an order, the payout to your default bank account starts automatically. You sign one transfer from your wallet. |
+| Transfer to another wallet | Send USDC from your own wallet app (Varial, Lobstr or xBull) to another wallet or an exchange. OFFER-HUB never holds your USDC. |
+
+## Requirements checklist
+
+Before a bank payout can succeed, make sure you have all of these:
+
+<Steps
+  items={[
+    "A verified identity (see Verify your identity).",
+    "A bank account in your country, added to OFFER-HUB.",
+    "USDC available in your wallet for the amount you want to withdraw.",
+    "A small XLM balance in your connected wallet to cover transaction fees."
+  ]}
+/>
+
+<Callout type="warning">
+  If any of these are missing, the payout stops before money moves. Check the checklist first to avoid a failed payout.
+</Callout>
+
+## Add a bank account
+
+Add the bank account for the country you verified in. The fields differ per country (see [Country notes](#country-notes)).
+
+<Steps
+  items={[
+    "Open Settings and find the Payment Accounts card, then select Add new account.",
+    "On Payout Destination & Rail, choose your country and payout method.",
+    "On Account & Beneficiary Details, enter the account fields, bank name and account holder name.",
+    "Optionally tick Set as default payout account, then select Add bank account."
+  ]}
+/>
+
+<Callout type="note">
+  The bank account country must match your verified identity country. A bank account in a different country cannot be used.
+</Callout>
+
+## Bank payout after release
+
+When a client releases an order, the payout is prepared automatically. Your job is to review the quote and sign once in your connected wallet.
+
+<Steps
+  items={[
+    "Ask the client to approve the delivery and release the order.",
+    "Open the order and review the Payout status card (Pending, Processing or Your signature is needed).",
+    "Review the quote: You send, BlindPay fee, Exchange rate and Arrives at your bank (est.).",
+    "Select Sign & Send and approve the transaction in your connected wallet.",
+    "Track the Payout status card until it shows Completed and the fiat amount deposited to your bank account."
+  ]}
+/>
+
+<Callout type="tip">
+  Double-check the bank account and amount before signing. A signed payout is sent to BlindPay for processing.
+</Callout>
+
+## Fees, exchange rate and limits
+
+- **Amount limits:** withdrawals are typically between **$10.00 USDC** and **$10,000.00 USDC** per transfer.
+- **Fee:** BlindPay applies a fee set by OFFER-HUB's agreement with BlindPay. The quote shows the fee before you sign.
+- **Exchange rate:** the quote shows the current USDC-to-local-currency rate. Check the quote before signing.
+
+<Callout type="note">
+  Limits and fees can change. Always rely on the quote shown in the app at the time of withdrawal.
+</Callout>
+
+## If a withdrawal fails
+
+A failed withdrawal does not lose your funds. The status shows why it failed and the funds are returned to your wallet so you can retry.
+
+| Status | Meaning | What to do |
+| --- | --- | --- |
+| `PENDING` (Pending) | Created and waiting to be processed. | Wait. |
+| `PROCESSING` (Processing) | BlindPay is processing the payout. | Wait. |
+| `COMPLETED` (Completed) | Funds sent to your bank. | Nothing to do. |
+| `FAILED` (Payout failed) | Payout failed; funds returned. | Read the reason, fix the bank account if needed, and select Retry Payout. |
+| `REFUNDED` (Payout refunded) | Funds returned. | Check your bank details and retry. |
+| `ON_HOLD` (Under compliance review) | Payout is on hold. | Contact support if it does not resolve. |
+| `AWAITING_SIGNATURE` (Your signature is needed) | Waiting for your wallet signature. | Select Sign & Send in your connected wallet. |
+
+<Callout type="tip">
+  A common cause of failure is a bank account field that does not match your corridor's format. Re-check the fields in [Country notes](#country-notes) before retrying.
+</Callout>
+
+## Country notes
+
+Each country uses a specific rail and set of bank fields.
+
+| Country | Rail | Bank account fields |
+| --- | --- | --- |
+| Brazil (BR) | PIX, PIX Safe, TED | PIX key or bank + branch + account number. |
+| Mexico (MX) | SPEI | CLABE (18-digit account number). |
+| Argentina (AR) | Transfers 3.0 | CBU, CVU or alias. |
+| Colombia (CO) | ACH | Bank + account type + account number, plus beneficiary details. |
+
+<Callout type="warning">
+  Enter the account fields exactly as your bank states them. A wrong CLABE, CBU/CVU/alias or PIX key causes the payout to fail.
+</Callout>
+
+## Related guides
+
+- [Verify your identity](/docs/guide/verify-your-identity) — the verification required before withdrawal.
+- [Connect a wallet](/docs/guide/connect-a-wallet) — connect and fund the wallet you sign with.
+- [Withdrawals guide](/docs/guide/withdrawals) — the integrator reference for payouts.
+- [Orders guide](/docs/guide/orders) — how an order reaches completion.

@@ -57,6 +57,8 @@ export default function PricingPage() {
                 <article
                   key={tier.id}
                   className="group flex flex-col rounded-3xl bg-bg-elevated p-8 shadow-neu-raised transition-shadow duration-200 ease-out hover:shadow-neu-raised-hover motion-reduce:transition-none sm:p-10"
+                  key={tier.name}
+                  className="bg-bg-elevated shadow-neu-raised rounded-3xl p-10 hover:shadow-neu-raised-hover transition-shadow duration-300 ease-out flex flex-col group"
                 >
                   <div className="mb-2 flex h-16 w-16 items-center justify-center rounded-2xl bg-bg-base shadow-neu-sunken-subtle">
                     <Icon aria-hidden="true" className="h-7 w-7 text-theme-primary" />
@@ -172,6 +174,15 @@ export default function PricingPage() {
               Contact the team
             </Button>
           </div>
+          <p className="mt-10 text-center text-sm text-content-secondary">
+            Need help choosing the right setup? Reach us through our
+            {" "}
+            <Link href="/contact" className="inline-flex items-center min-h-11 -my-2.5 text-theme-primary font-semibold hover:underline">
+              contact channel
+            </Link>
+            {" "}
+            and we can recommend a path based on your business stage.
+          </p>
         </section>
       </main>
 

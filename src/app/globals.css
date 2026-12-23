@@ -95,7 +95,29 @@
 body {
   background-color: var(--color-bg-base);
   color: var(--color-text-primary);
-  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Global keyboard focus ring: 2px brand outline, 2px offset, on every
+   interactive element. :where() keeps the specificity at zero, so a component
+   that draws its own ring (focus-visible:ring-2 ring-theme-primary plus
+   focus-visible:outline-none) still wins and never gets a double ring. */
+:where(
+  a[href],
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex]:not([tabindex="-1"]),
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  [role="menuitem"],
+  [role="option"],
+  [contenteditable="true"]
+):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 @layer utilities {
@@ -217,68 +239,8 @@ body {
 
 }
 
-/* CSS-only fade-in-up animation (replaces framer-motion whileInView) */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fadeInScale {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.6s ease-out both;
-}
-
-.animate-fadeInUp {
-  animation: fadeInUp 0.6s ease-out both;
-}
-
-.animate-fadeInScale {
-  animation: fadeInScale 0.6s ease-out both;
-}
-
-@keyframes dropdownIn {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-dropdownIn {
-  animation: dropdownIn 0.2s ease-out both;
-}
+/* fadeIn, fadeInUp, fadeInScale and dropdownIn live in tailwind.config.ts
+   (animation + keyframes), their only definition. */
 
 @media (prefers-reduced-motion: reduce) {
   html {

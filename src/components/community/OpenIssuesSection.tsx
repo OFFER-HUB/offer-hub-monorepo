@@ -31,7 +31,7 @@ const IssueCard = memo(function IssueCard({ issue }: { issue: IssueData }) {
             #{issue.number}
           </div>
           {isGoodFirstIssue && (
-            <span className="text-[10px] font-black text-theme-primary uppercase tracking-widest bg-theme-primary/10 px-2 py-1 rounded-full">
+            <span className="text-[10px] font-black text-theme-primary uppercase tracking-widest bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2 py-1 rounded-full">
               Starter
             </span>
           )}
@@ -41,7 +41,7 @@ const IssueCard = memo(function IssueCard({ issue }: { issue: IssueData }) {
           href={issue.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="block text-base font-black text-content-primary hover:text-theme-primary transition-colors leading-tight line-clamp-2 mb-4 tracking-tight min-h-6 max-w-full overflow-hidden"
+          className="block text-base font-black text-content-primary hover:text-theme-primary transition-colors leading-tight line-clamp-2 mb-4 tracking-tight min-h-11 max-w-full overflow-hidden"
         >
           {issue.title}
         </a>

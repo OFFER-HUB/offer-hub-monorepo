@@ -5,41 +5,84 @@ order: 13
 section: Guides
 ---
 
-OFFER-HUB is **not a shared SaaS**. Every marketplace runs its own isolated Orchestrator instance.
+OFFER-HUB is **not a shared SaaS**. Every marketplace runs its own isolated Orchestrator instance. The public [OFFER-HUB Orchestrator repository](https://github.com/OFFER-HUB/OFFER-HUB) is the starter shell a team clones to build its own marketplace on top of the Orchestrator.
 
 <Callout type="danger">
-  **Non-Negotiable Technical Principles**
+  **Non-negotiable technical principles**
+
+  - Self-host required
+  - Per-marketplace instance and database
+  - Non-custodial escrow
+  - Client-side signing
+  - Required idempotency and correlation
+  - Server-side secrets only
 </Callout>
 
-- **Self-host required**
-- **Per-user funds**
-- **Non-custodial escrow**
-- **Required idempotency/correlation**
-- **Server-side secrets only**
-
-## System Overview
+## System overview
 
 ```mermaid
 flowchart TB
     subgraph MarketA["Marketplace A"]
-        A_Backend --> A_Orch[Orchestrator A]
+        A_UI["Client with Stellar Wallets Kit"] --> A_Backend["Marketplace backend"]
+        A_Backend --> A_Orch["Orchestrator A"]
     end
+
     subgraph MarketB["Marketplace B"]
-        B_Backend --> B_Orch[Orchestrator B]
+        B_Backend["Marketplace backend"] --> B_Orch["Orchestrator B"]
     end
-    A_Orch --> Stellar[Stellar Network]
-    B_Orch --> Stellar
-    Stellar --> Trustless[Trustless Work Soroban Contracts]
-    A_Orch -.->|Isolated| A_DB[(PostgreSQL A)]
-    B_Orch -.->|Isolated| B_DB[(PostgreSQL B)]
+
+    A_Orch --> RPC["Stellar RPC"]
+    B_Orch --> RPC
+    RPC --> Stellar["Stellar Network"]
+    Stellar --> TW["Trustless Work Soroban escrows in USDC"]
+    A_Orch --> BP["BlindPay off-ramp"]
+    A_Orch -.-> A_DB[(PostgreSQL A)]
+    B_Orch -.-> B_DB[(PostgreSQL B)]
 ```
 
 Each marketplace owns an isolated Orchestrator and database.
 
-This deployment boundary is verified against the Orchestrator's `apps/api/src/main.ts` bootstrap and `packages/database/prisma/schema.prisma`; each installation supplies its own service configuration and database connection.
+## Layers
+
+| Layer | Responsibility |
+| --- | --- |
+| Client | Your marketplace UI and Stellar Wallets Kit (Freighter/Varial, Lobstr, xBull). Users sign unsigned transactions client-side. |
+| Marketplace backend | Authenticates with an API key (`ohk_live_...`). Creates orders, submits signed transactions, and handles user sessions. |
+| Orchestrator API | Runs orders, escrows, balances, disputes, payouts, webhooks, events, and audit logs. |
+| Data | PostgreSQL for persistent state, Redis and BullMQ for rate limiting, idempotency, and background jobs. |
+| Stellar | Stellar RPC for chain reads; Trustless Work Soroban contracts hold escrow funds in USDC. |
+| Off-ramp | BlindPay sends released order payouts to local bank accounts in Brazil (`BR`), Mexico (`MX`), Argentina (`AR`), and Colombia (`CO`). |
+
+## Authentication model
+
+The Orchestrator uses hybrid authentication:
+
+- **API keys** (`ohk_live_...`, scopes `read`, `write`, `support`) authenticate the marketplace backend. A key can be exchanged for a 1-hour `ohk_tok_...` token.
+- **User sessions** use a JWT valid for 7 days. Email/password sign-in and wallet sign-in return the same JWT.
+
+## Non-custodial signing
+
+The server never signs a transaction for a user. When an action needs a signature, the Orchestrator returns an unsigned transaction. The user signs it in their Stellar wallet with Stellar Wallets Kit, and your backend submits the signed transaction.
+
+## Networks
+
+| Network | Use |
+| --- | --- |
+| Stellar mainnet | Live payments |
+| Stellar testnet | Public sandbox for development and testing |
+
+Invisible wallets and **Claim your wallet** (90 days) are available in the testnet sandbox only.
+
+## API conventions
+
+- IDs use a prefix plus 32 random characters, not UUIDs.
+- Success responses use `{ data, meta? }`.
+- Errors use `{ error: { code, message, details? } }`.
+- `Idempotency-Key` is supported on `POST /orders`, `POST /orders/:id/escrow/submit`, and `POST /orders/:orderId/payout/submit`.
 
 ## Next Steps
 
 - [Quick Start](/docs/guide/quick-start)
 - [Orchestrator Guide](/docs/guide/orchestrator)
 - [Self-Hosting Guide](/docs/guide/self-hosting)
+- [Background Jobs](/docs/guide/background-jobs)
