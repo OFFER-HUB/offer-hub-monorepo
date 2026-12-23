@@ -217,6 +217,12 @@ xl: 1280px  /* Large desktop */
 - **Large text (18px+):** Minimum 3:1 contrast ratio
 - **Interactive elements:** Minimum 3:1 contrast ratio
 
+### Focus, tap targets and navigation
+
+- **Focus ring:** `globals.css` gives every link, button, input, select, textarea, summary and custom control (`[tabindex]`, `role="button|tab|switch|menuitem|option"`) a `2px solid var(--color-primary)` outline with a `2px` offset on `:focus-visible`. It uses `:where()`, so it has zero specificity: a component that draws its own `focus-visible:ring-2 ring-theme-primary` (with `focus-visible:outline-none`) keeps it. Never remove the outline without such a replacement.
+- **Tap targets:** every interactive element is at least 44×44px at 390px. Use `min-h-11` / `min-w-11` (or `h-11 w-11` for icon buttons). `<Button size="sm">` is 44px below the `sm` breakpoint and 36px above it. For a link inside a sentence, grow the hit box without moving the text: `min-h-11 -my-2.5` on an `inline-flex` link, or `py-3` on an inline one.
+- **Active navigation:** exactly one nav item is active (`getActiveNavHref` in `Navbar.tsx`): the anchor matching the URL hash on its page, otherwise the longest matching path. The active item carries `aria-current="page"`.
+
 ### Accessibility Rules
 
 **DO:**

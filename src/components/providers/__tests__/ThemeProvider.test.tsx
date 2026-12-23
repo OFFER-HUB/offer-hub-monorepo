@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, act } from "@testing-library/react";
-import { ThemeProvider, useTheme } from "../ThemeProvider";
+import { ThemeProvider, useTheme, THEME_RIPPLE_MS } from "../ThemeProvider";
 import { THEME_STORAGE_KEY } from "@/constants/storage";
 
 function installMatchMedia(prefersDark: boolean) {
@@ -161,5 +161,98 @@ describe("ThemeProvider resolution order", () => {
     });
 
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
+  });
+});
+
+describe("ThemeProvider toggle motion", () => {
+  /** matchMedia that answers each query on its own. */
+  function installQueries(answers: Record<string, boolean>) {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((query: string) => ({
+        matches: answers[query] ?? false,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+  }
+
+  function installViewTransition() {
+    const animate = vi.fn();
+    const startViewTransition = vi.fn((update: () => void) => {
+      update();
+      return { ready: Promise.resolve() };
+    });
+    Object.defineProperty(document, "startViewTransition", {
+      value: startViewTransition,
+      configurable: true,
+      writable: true,
+    });
+    document.documentElement.animate = animate as unknown as typeof document.documentElement.animate;
+    return { startViewTransition, animate };
+  }
+
+  function ToggleButton() {
+    const { toggleTheme, resolvedTheme } = useTheme();
+    return (
+      <button data-resolved={resolvedTheme} onClick={(e) => toggleTheme(e)}>
+        toggle
+      </button>
+    );
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    document.documentElement.classList.remove("light", "dark");
+    document.documentElement.classList.add("light");
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete (document as { startViewTransition?: unknown }).startViewTransition;
+    document.documentElement.classList.remove("light", "dark");
+  });
+
+  it("keeps the ripple within the 600ms motion ceiling", () => {
+    expect(THEME_RIPPLE_MS).toBeLessThanOrEqual(600);
+  });
+
+  it("plays the ripple through a view transition when motion is allowed", async () => {
+    installQueries({ "(prefers-reduced-motion: reduce)": false });
+    const { startViewTransition, animate } = installViewTransition();
+    render(
+      <ThemeProvider>
+        <ToggleButton />
+      </ThemeProvider>,
+    );
+
+    await act(async () => {
+      screen.getByText("toggle").click();
+    });
+
+    expect(startViewTransition).toHaveBeenCalledTimes(1);
+    expect(animate).toHaveBeenCalledTimes(1);
+    expect(animate.mock.calls[0][1]).toMatchObject({ duration: THEME_RIPPLE_MS });
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
+  });
+
+  it("skips the ripple and switches instantly with prefers-reduced-motion", async () => {
+    installQueries({ "(prefers-reduced-motion: reduce)": true });
+    const { startViewTransition, animate } = installViewTransition();
+    render(
+      <ThemeProvider>
+        <ToggleButton />
+      </ThemeProvider>,
+    );
+
+    await act(async () => {
+      screen.getByText("toggle").click();
+    });
+
+    expect(startViewTransition).not.toHaveBeenCalled();
+    expect(animate).not.toHaveBeenCalled();
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
 });

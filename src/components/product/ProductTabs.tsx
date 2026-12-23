@@ -78,7 +78,7 @@ export function ProductTabs({ activeTab, onTabChange }: ProductTabsProps) {
                     onClick={() => onTabChange(id)}
                     onKeyDown={(e) => handleKeyDown(e, idx)}
                     className={cn(
-                      "relative px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-[color,box-shadow] duration-200 flex items-center gap-2",
+                      "relative min-h-11 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-[color,box-shadow] duration-200 flex items-center gap-2",
                       "focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary",
                       isActive
                         ? "text-theme-primary z-10"

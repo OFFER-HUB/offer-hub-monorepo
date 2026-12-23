@@ -55,7 +55,7 @@ export function ProductPageClient() {
           id={`tabpanel-${activeTab}`}
           aria-labelledby={`tab-${activeTab}`}
           tabIndex={0}
-          className="focus:outline-none"
+          className="rounded-3xl"
         >
           <AnimatePresence mode="wait">
             <motion.div
@@ -63,7 +63,7 @@ export function ProductPageClient() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -14 }}
-              transition={{ duration: 0.25, ease: "easeInOut" }}
+              transition={{ duration: 0.2, ease: "easeInOut" }}
             >
               {activeTab === "architecture" && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

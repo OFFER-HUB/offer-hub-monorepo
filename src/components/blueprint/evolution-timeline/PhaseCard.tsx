@@ -36,7 +36,7 @@ export function PhaseCard({ phase, index, isLeft }: PhaseCardProps) {
         initial={{ opacity: 0, x: isLeft ? 40 : -40 }}
         whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true, margin: "-60px" }}
-        transition={{ duration: 0.5, delay: index * 0.05, ease: "easeOut" }}
+        transition={{ duration: 0.3, delay: index * 0.05, ease: "easeOut" }}
         className={`
           relative w-full rounded-2xl border
           bg-bg-base
@@ -120,7 +120,7 @@ export function PhaseCard({ phase, index, isLeft }: PhaseCardProps) {
                 initial={{ width: 0 }}
                 whileInView={{ width: `${phase.completion}%` }}
                 viewport={{ once: true }}
-                transition={{ duration: 1, delay: index * 0.05 + 0.3, ease: "easeOut" }}
+                transition={{ duration: 0.6, delay: index * 0.05 + 0.3, ease: "easeOut" }}
               />
             </div>
           </div>
@@ -151,7 +151,7 @@ export function PhaseCard({ phase, index, isLeft }: PhaseCardProps) {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+              transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
               className="overflow-hidden"
             >
               <div className={`mx-5 mb-5 rounded-xl border border-[var(--color-border)] p-4 ${NEU_SUNKEN}`}>
