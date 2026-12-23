@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { LegalLayout } from "@/components/legal/LegalLayout";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/Button";
 import { Mail, AlertCircle, CheckCircle, ExternalLink, Headphones, Eye, Hand, Brain, MessageSquare } from "lucide-react";
 import { SOCIAL_TELEGRAM, SOCIAL_DISCORD } from "@/constants/social";
@@ -87,6 +89,7 @@ const contactMethods = [
 export default function AccessibilityPage() {
      return (
           <div className="min-h-screen flex flex-col">
+               <Navbar />
                <LegalLayout eyebrow="Universal Design" title={<>Accessibility <span className="text-theme-primary">Statement</span></>} updated="May 27, 2026" description="OFFER-HUB is committed to ensuring digital accessibility for all users, including those with disabilities. We continuously work to meet WCAG 2.1 Level AA standards." sections={[{id:"accessibility-features",label:"Accessibility Features"},{id:"report-an-issue",label:"Report an Issue"},{id:"conformance-status",label:"Conformance Status"},{id:"legal-compliance",label:"Legal Compliance"},{id:"questions-about-accessibility",label:"Questions About Accessibility"}]}>
 
                     {/* Key Features Grid */}
@@ -345,6 +348,7 @@ export default function AccessibilityPage() {
                          </Button>
                     </div>
                </LegalLayout>
+               <Footer />
           </div>
      );
 }
