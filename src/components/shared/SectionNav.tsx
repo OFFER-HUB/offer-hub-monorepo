@@ -53,13 +53,13 @@ export function SectionNav({
       ref={navRef}
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.48, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.3, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
       className="sticky top-[80px] z-40 py-6 pointer-events-none"
     >
       <div className="max-w-3xl mx-auto px-6 flex justify-center">
         <div
           className={cn(
-            "pointer-events-auto flex items-center p-2 rounded-2xl transition-shadow duration-500 bg-bg-base",
+            "pointer-events-auto flex items-center p-2 rounded-2xl transition-shadow duration-300 bg-bg-base",
             isNavPinned ? "shadow-neu-raised" : "shadow-neu-raised-sm"
           )}
         >

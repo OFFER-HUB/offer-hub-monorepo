@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
 import { flushSync } from "react-dom";
-import { MotionConfig } from "framer-motion";
+import { MotionConfig, useReducedMotion } from "framer-motion";
 import { THEME_STORAGE_KEY } from "@/constants/storage";
 
 type Theme = "light" | "dark" | "system";
@@ -22,6 +22,15 @@ function getSystemTheme(): ResolvedTheme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+/** Theme switch ripple length. With no body color transition, this is the
+ *  whole switch: inside the 600ms motion ceiling. */
+export const THEME_RIPPLE_MS = 500;
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function getStoredTheme(): Theme {
   if (typeof window === "undefined") return "system";
   const stored = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
@@ -38,6 +47,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // one tick after mount, via the effect below.
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("light");
   const isFirstRender = useRef(true);
+  // reducedMotion="user" only drops transform/layout animations; opacity fades
+  // would still play. skipAnimations jumps every motion component straight to
+  // its final state when the user asked for reduced motion.
+  const shouldReduceMotion = useReducedMotion() ?? false;
 
   // Read the class the blocking script already applied instead of
   // recomputing it, so a manually-set "light"/"dark" theme (not "system")
@@ -78,8 +91,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toggleTheme = useCallback((event?: React.MouseEvent) => {
     const nextTheme: Theme = resolvedTheme === "dark" ? "light" : "dark";
 
-    // Fallback if View Transitions API is not supported.
-    if (typeof document.startViewTransition !== "function") {
+    // Instant switch when the View Transitions API is missing, or when the
+    // user asked for reduced motion: element.animate() below ignores the CSS
+    // reduced-motion block, so the ripple has to be skipped here.
+    if (typeof document.startViewTransition !== "function" || prefersReducedMotion()) {
       setTheme(nextTheme);
       return;
     }
@@ -110,7 +125,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           ],
         },
         {
-          duration: 600,
+          duration: THEME_RIPPLE_MS,
           easing: "cubic-bezier(0.16, 1, 0.3, 1)",
           pseudoElement: "::view-transition-new(root)",
         }
@@ -121,7 +136,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // Provider MUST always be rendered to avoid context errors
   return (
     <ThemeContext.Provider value={{ theme, setTheme, resolvedTheme, toggleTheme }}>
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="user" skipAnimations={shouldReduceMotion}>
         {children}
       </MotionConfig>
     </ThemeContext.Provider>

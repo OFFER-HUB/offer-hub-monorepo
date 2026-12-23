@@ -161,6 +161,8 @@ Use these opacity values for consistency:
 
 **Common Pattern:** `bg-[color-mix(in_srgb,var(--color-success)_10%,transparent)]` = success color at 10% opacity
 
+> **Never put an opacity suffix on a theme token class.** Theme colors are CSS variables, and Tailwind 3 cannot add an alpha channel to a variable, so `bg-theme-primary/10`, `border-theme-border/40` or `text-content-secondary/70` emit no CSS at all. Write `<utility>-[color-mix(in_srgb,var(--color-<token>)_<NN>%,transparent)]` instead. `npm run lint:classes` (run in CI) fails on the suffixed form and prints the exact replacement. Before tinting text, check that it still meets 4.5:1: secondary text tinted below 100% fails that bar in light mode.
+
 ---
 
 ## Color Usage Guidelines
