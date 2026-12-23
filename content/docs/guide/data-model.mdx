@@ -44,11 +44,11 @@ The schema has 14 models. Models whose `status` follows a transition map link to
 | [`Balance`](#balance) | CUID | Available and reserved funds, one row per user |
 | [`ApiKey`](#apikey) | `key_` | Scoped API credentials, stored as a salted hash |
 | [`Wallet`](#wallet) | `wal_` | Stellar wallet with an encrypted secret |
-| [`TopUp`](#topup) | `topup_` | AirTM fiat on-ramp ([lifecycle](/docs/guide/state-machines#top-up)) |
+| [`TopUp`](#topup) | `topup_` | Fiat on-ramp ([lifecycle](/docs/guide/state-machines#top-up)) |
 | [`Order`](#order) | `ord_` | Lifecycle root of a marketplace transaction ([lifecycle](/docs/guide/orders#order-lifecycle)) |
 | [`Escrow`](#escrow) | `esc_` | Trustless Work contract behind an order ([lifecycle](/docs/guide/escrow#state-machine)) |
 | [`Milestone`](#milestone) | CUID | Optional sub-deliverable of an order ([lifecycle](/docs/guide/state-machines#milestone)) |
-| [`Withdrawal`](#withdrawal) | `wd_` | AirTM payout or direct Stellar payment ([lifecycle](/docs/guide/state-machines#withdrawal)) |
+| [`Withdrawal`](#withdrawal) | `wd_` | Fiat payout or direct Stellar payment ([lifecycle](/docs/guide/state-machines#withdrawal)) |
 | [`Dispute`](#dispute) | `dsp_` | Dispute that freezes an order until resolved ([lifecycle](/docs/guide/state-machines#dispute)) |
 | [`AuditLog`](#auditlog) | `aud_` | Append-only record of state changes |
 | [`WebhookEvent`](#webhookevent) | CUID | Inbound provider webhook deduplication |
@@ -100,8 +100,8 @@ A marketplace participant (buyer, seller, or both). `User` is the root of the id
 | `email` | `email` | String? | Optional contact email |
 | `type` | `type` | `UserType` | `BUYER` \| `SELLER` \| `BOTH` |
 | `status` | `status` | `UserStatus` | `ACTIVE` \| `SUSPENDED` \| `PENDING_VERIFICATION` |
-| `airtmUserId` | `airtm_user_id` | String? | Linked Airtm account (Airtm mode) |
-| `airtmLinkedAt` | `airtm_linked_at` | DateTime? | When the Airtm link was established |
+| `fiatUserId` | `fiat_user_id` | String? | Linked fiat-provider account |
+| `fiatLinkedAt` | `fiat_linked_at` | DateTime? | When the fiat-provider link was established |
 | `createdAt` / `updatedAt` | `created_at` / `updated_at` | DateTime | Timestamps |
 
 ### Balance
@@ -159,7 +159,7 @@ Invisible Stellar wallet whose secret keypair is encrypted at rest with AES-256-
 
 <Badge variant="primary">topups</Badge>
 
-Fiat on-ramp record (Airtm mode). Async flow driven by Airtm webhooks — see [Deposits Guide](/docs/guide/deposits).
+Fiat on-ramp record. Async flow is driven by provider webhooks — see [Deposits Guide](/docs/guide/deposits).
 
 | Field | Column | Type | Description |
 |-------|--------|------|-------------|
@@ -168,8 +168,8 @@ Fiat on-ramp record (Airtm mode). Async flow driven by Airtm webhooks — see [D
 | `amount` | `amount` | String | Decimal string |
 | `currency` | `currency` | String | Default `"USD"` |
 | `status` | `status` | `TopUpStatus` | `TOPUP_CREATED` → `TOPUP_SUCCEEDED` etc. |
-| `confirmationUri` | `confirmation_uri` | String? | Airtm hosted confirmation URL |
-| `airtmPayinId` | `airtm_payin_id` | String? | Airtm payin reference |
+| `confirmationUri` | `confirmation_uri` | String? | Provider-hosted confirmation URL |
+| `fiatPayinId` | `fiat_payin_id` | String? | Provider pay-in reference |
 | `metadata` | `metadata` | Json? | Free-form metadata |
 
 ### Order
@@ -227,7 +227,7 @@ Optional sub-deliverables of an order, used when escrow terms require milestones
 
 <Badge variant="primary">withdrawals</Badge>
 
-Outbound funds transfer — either an Airtm payout or a direct Stellar payment. See [Withdrawals Guide](/docs/guide/withdrawals).
+Outbound funds transfer — either a fiat payout or a direct Stellar payment. See [Withdrawals Guide](/docs/guide/withdrawals).
 
 | Field | Column | Type | Description |
 |-------|--------|------|-------------|
@@ -237,8 +237,8 @@ Outbound funds transfer — either an Airtm payout or a direct Stellar payment. 
 | `currency` | `currency` | String | Default `"USD"` |
 | `status` | `status` | `WithdrawalStatus` | `WITHDRAWAL_CREATED` → `WITHDRAWAL_COMPLETED` etc. |
 | `destinationType` | `destination_type` | String | `bank` \| `crypto` |
-| `destinationRef` | `destination_ref` | String | Airtm email or Stellar address |
-| `airtmPayoutId` | `airtm_payout_id` | String? | Airtm payout reference |
+| `destinationRef` | `destination_ref` | String | Provider destination or Stellar address |
+| `fiatPayoutId` | `fiat_payout_id` | String? | Provider payout reference |
 
 ### Dispute
 
@@ -281,12 +281,12 @@ Immutable, append-only record of state-changing actions for traceability and com
 
 <Badge variant="primary">webhook_events</Badge>
 
-Deduplicates inbound webhooks from external providers (Airtm, Trustless Work, Stellar) via a unique `(provider, providerEventId)` constraint.
+Deduplicates inbound webhooks from external providers via a unique `(provider, providerEventId)` constraint.
 
 | Field | Column | Type | Description |
 |-------|--------|------|-------------|
 | `id` | `id` | String | CUID ID |
-| `provider` | `provider` | `Provider` | `AIRTM` \| `TRUSTLESS_WORK` \| `STELLAR` |
+| `provider` | `provider` | `Provider` | `FIAT` \| `TRUSTLESS_WORK` \| `STELLAR` |
 | `providerEventId` | `provider_event_id` | String | Provider-side event ID |
 | `status` | `status` | `WebhookStatus` | `RECEIVED` → `PROCESSED` / `FAILED` / `IGNORED` |
 | `processedAt` | `processed_at` | DateTime? | When processed |
@@ -341,7 +341,7 @@ The schema defines these enums. Request bodies and webhook payloads use `UPPER_S
 | `ResolutionDecision` | `FULL_RELEASE`, `FULL_REFUND`, `SPLIT` |
 | `DisputeReason` | `NOT_DELIVERED`, `QUALITY_ISSUE`, `OTHER` |
 | `DisputeOpenedBy` | `BUYER`, `SELLER` |
-| `Provider` | `AIRTM`, `TRUSTLESS_WORK`, `STELLAR` |
+| `Provider` | `FIAT`, `TRUSTLESS_WORK`, `STELLAR` |
 | `WalletType` | `INVISIBLE`, `EXTERNAL` |
 | `WalletProvider` | `STELLAR` |
 | `WebhookStatus` | `RECEIVED`, `PROCESSED`, `FAILED`, `IGNORED` |
