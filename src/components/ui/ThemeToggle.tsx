@@ -16,11 +16,10 @@ export function ThemeToggle({ className, size = 18 }: ThemeToggleProps) {
     <button
       onClick={(e) => toggleTheme(e)}
       className={cn(
-        "neu-circle flex items-center justify-center transition-colors duration-300 ease-out",
+        "neu-circle flex h-11 w-11 shrink-0 items-center justify-center transition-colors duration-300 ease-out",
         "text-content-secondary hover:text-theme-primary",
         className
       )}
-      style={{ width: "40px", height: "40px" }}
       aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} mode`}
       title={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} mode`}
     >

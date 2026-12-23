@@ -19,7 +19,8 @@ describe("Button", () => {
 
   it("provides the specified sizes", () => {
     const { rerender } = render(<Button size="sm">Action</Button>);
-    expect(screen.getByRole("button", { name: "Action" })).toHaveClass("h-9");
+    // 44px tap target on phones, 36px from the sm breakpoint up
+    expect(screen.getByRole("button", { name: "Action" })).toHaveClass("h-11", "sm:h-9");
 
     rerender(<Button size="md">Action</Button>);
     expect(screen.getByRole("button", { name: "Action" })).toHaveClass("h-11");

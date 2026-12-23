@@ -28,7 +28,7 @@ export function DiagramZoomModal({ title, isOpen, onClose, children }: Props) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.22 }}
+          transition={{ duration: 0.2 }}
           className="fixed inset-0 z-[200] flex items-center justify-center bg-[var(--color-bg-base)]/90 backdrop-blur-sm p-4 md:p-8"
           onClick={onClose}
         >
@@ -36,7 +36,7 @@ export function DiagramZoomModal({ title, isOpen, onClose, children }: Props) {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.2 }}
             className="relative w-full max-w-6xl max-h-[90vh] overflow-auto rounded-3xl bg-bg-elevated shadow-neu-raised flex flex-col p-6 md:p-8"
             onClick={(e) => e.stopPropagation()}
           >

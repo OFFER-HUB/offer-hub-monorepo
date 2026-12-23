@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import "./globals.css";
 import { Analytics } from "@/components/Analytics";
@@ -22,16 +22,27 @@ const themeInitScript = `(function () {
   } catch (e) {}
 })();`;
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "900"],
+// Self-hosted (src/app/fonts, SIL OFL 1.1) instead of next/font/google, so
+// `next build` never downloads from Google Fonts: an unexpected font URL in
+// Google's response crashed the build. These are the latin-subset variable
+// files Google serves, so every weight in the type scale (400-800, incl. 650)
+// is real instead of synthesized.
+const inter = localFont({
+  src: "./fonts/inter-latin-variable.woff2",
+  weight: "100 900",
+  style: "normal",
+  display: "swap",
   variable: "--font-inter",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono-latin-variable.woff2",
+  weight: "100 800",
+  style: "normal",
+  display: "swap",
   variable: "--font-jetbrains-mono",
+  // Arial metrics would be the wrong fallback shape for a monospace face.
+  adjustFontFallback: false,
 });
 
 export const viewport = {
@@ -167,7 +178,7 @@ export default function RootLayout({
         <Button
           href="#main-content"
           size="lg"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-6 focus:left-6 focus:z-[9999]"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-6 focus:left-6 focus:z-[9999] focus:h-12 focus:px-5"
         >
           Skip to main content
         </Button>
