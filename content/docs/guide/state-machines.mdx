@@ -75,9 +75,9 @@ Both come from `InvalidDisputeStateException` in [`resolution.exceptions.ts`](ht
 
 ## Top-up
 
-Source: [`topup-status.enum.ts`](https://github.com/OFFER-HUB/OFFER-HUB/blob/main/packages/shared/src/enums/topup-status.enum.ts), [`topups.service.ts`](https://github.com/OFFER-HUB/OFFER-HUB/blob/main/apps/api/src/modules/topups/topups.service.ts), [`payin-status.mapper.ts`](https://github.com/OFFER-HUB/OFFER-HUB/blob/main/apps/api/src/providers/airtm/mappers/payin-status.mapper.ts).
+Source: the top-up status enum, top-ups service, and pay-in status mapper.
 
-Top-ups are AirTM pay-ins. The orchestrator creates the record, then follows the AirTM pay-in status through refreshes and webhooks.
+Top-ups are fiat pay-ins. The orchestrator creates the record, then follows the provider pay-in status through refreshes and webhooks.
 
 <MermaidDiagram
   caption="Top-up state machine: every edge is an entry in TOPUP_TRANSITIONS"
@@ -98,11 +98,11 @@ stateDiagram-v2
 | Transition | Trigger |
 | --- | --- |
 | New → `TOPUP_CREATED` | `POST /topups`, handled by `createTopUp` |
-| `TOPUP_CREATED` → `TOPUP_AWAITING_USER_CONFIRMATION` | AirTM pay-in created; the user is sent to `confirmationUri` |
-| `TOPUP_AWAITING_USER_CONFIRMATION` → `TOPUP_PROCESSING` | The user confirms in AirTM (webhook or `POST /topups/{id}/refresh`) |
-| `TOPUP_AWAITING_USER_CONFIRMATION` → `TOPUP_CANCELED` | `POST /topups/{id}/cancel`, or AirTM reports the pay-in canceled |
-| `TOPUP_PROCESSING` → `TOPUP_SUCCEEDED` | AirTM confirms; the user's balance is credited |
-| `TOPUP_PROCESSING` → `TOPUP_FAILED` | AirTM reports a failure |
+| `TOPUP_CREATED` → `TOPUP_AWAITING_USER_CONFIRMATION` | Provider pay-in created; the user is sent to `confirmationUri` |
+| `TOPUP_AWAITING_USER_CONFIRMATION` → `TOPUP_PROCESSING` | The user confirms with the provider (webhook or `POST /topups/{id}/refresh`) |
+| `TOPUP_AWAITING_USER_CONFIRMATION` → `TOPUP_CANCELED` | `POST /topups/{id}/cancel`, or the provider reports the pay-in canceled |
+| `TOPUP_PROCESSING` → `TOPUP_SUCCEEDED` | Provider confirms; the user's balance is credited |
+| `TOPUP_PROCESSING` → `TOPUP_FAILED` | Provider reports a failure |
 
 `TOPUP_SUCCEEDED`, `TOPUP_FAILED` and `TOPUP_CANCELED` are terminal.
 
@@ -115,14 +115,14 @@ stateDiagram-v2
 `cancelTopUp` raises it as a `ConflictException`. This is the only `INVALID_STATE` guard that returns `details`: `currentStatus` and `allowedStatuses`. See [Wallet & Top-ups](/docs/api-reference/wallet-topups#post-topupsidcancel) for the full response.
 
 <Callout type="note">
-  AirTM is the source of truth for pay-in status, so not every write goes through the map. `POST /topups` stores whatever status AirTM returns for the new pay-in, and marks the top-up `TOPUP_FAILED` if the AirTM call fails. `POST /topups/{id}/refresh` only saves a new status when the transition is valid and otherwise leaves the record as it was, without an error. The AirTM webhook ignores top-ups that are already terminal; otherwise it logs a warning on an invalid transition and applies the status anyway.
+  The provider is the source of truth for pay-in status, so not every write goes through the map. `POST /topups` stores the returned status and marks the top-up `TOPUP_FAILED` if the provider call fails. Refresh only saves valid transitions; terminal webhook events are ignored.
 </Callout>
 
 ## Withdrawal
 
-Source: [`withdrawal-status.enum.ts`](https://github.com/OFFER-HUB/OFFER-HUB/blob/main/packages/shared/src/enums/withdrawal-status.enum.ts), [`withdrawals.service.ts`](https://github.com/OFFER-HUB/OFFER-HUB/blob/main/apps/api/src/modules/withdrawals/withdrawals.service.ts), [`payout-status.mapper.ts`](https://github.com/OFFER-HUB/OFFER-HUB/blob/main/apps/api/src/providers/airtm/mappers/payout-status.mapper.ts).
+Source: the withdrawal status enum, withdrawals service, and payout status mapper.
 
-The map below describes AirTM payouts (`destinationType` of `bank` or `airtm_balance`). Crypto withdrawals take a shortcut, described after the tables.
+The map below describes fiat payouts. Crypto withdrawals take a shortcut, described after the tables.
 
 <MermaidDiagram
   caption="Withdrawal state machine: every edge is an entry in WITHDRAWAL_TRANSITIONS"
@@ -147,9 +147,9 @@ stateDiagram-v2
 | --- | --- |
 | New → `WITHDRAWAL_CREATED` | `POST /withdrawals`, handled by `createWithdrawal` |
 | `WITHDRAWAL_CREATED` → `WITHDRAWAL_COMMITTED` | `POST /withdrawals/{id}/commit`, or `commit: true` on create |
-| `WITHDRAWAL_CREATED` → `WITHDRAWAL_CANCELED` | AirTM reports the payout canceled (`payout.canceled`) |
-| `WITHDRAWAL_COMMITTED` → `WITHDRAWAL_PENDING` | AirTM starts processing the payout |
-| `WITHDRAWAL_PENDING` → `WITHDRAWAL_PENDING_USER_ACTION` | AirTM needs the user to act |
+| `WITHDRAWAL_CREATED` → `WITHDRAWAL_CANCELED` | Provider reports the payout canceled |
+| `WITHDRAWAL_COMMITTED` → `WITHDRAWAL_PENDING` | Provider starts processing the payout |
+| `WITHDRAWAL_PENDING` → `WITHDRAWAL_PENDING_USER_ACTION` | Provider needs the user to act |
 | `WITHDRAWAL_PENDING_USER_ACTION` → `WITHDRAWAL_PENDING` | The user completes the action |
 | `WITHDRAWAL_PENDING` → `WITHDRAWAL_COMPLETED` | Payout completed |
 | `WITHDRAWAL_PENDING` → `WITHDRAWAL_FAILED` | Payout failed |
@@ -168,7 +168,7 @@ Withdrawals do **not** return `INVALID_STATE`. The only state guard on a public 
 `commitWithdrawal` checks `canCommitPayout` and raises a `ConflictException`. The response includes `details.currentStatus`. Endpoint details live in the [Withdrawals Guide](/docs/guide/withdrawals).
 
 <Callout type="note">
-  Crypto withdrawals (`destinationType: "crypto"`) are created as `WITHDRAWAL_CREATED` and moved straight to `WITHDRAWAL_COMPLETED` or `WITHDRAWAL_FAILED` inside the same request (`executeCryptoWithdrawal`), outside the map above. For AirTM payouts, create and commit both store the status AirTM returns for the payout, so a withdrawal can land directly in a later status such as `WITHDRAWAL_PENDING`, and a failed provider call on create marks it `WITHDRAWAL_FAILED`. Refresh and webhook updates behave like top-ups: refresh skips invalid transitions silently, and the webhook ignores terminal withdrawals but otherwise logs a warning and applies the AirTM status.
+  Crypto withdrawals (`destinationType: "crypto"`) are created as `WITHDRAWAL_CREATED` and moved straight to `WITHDRAWAL_COMPLETED` or `WITHDRAWAL_FAILED` inside the same request, outside the map above. Fiat payout creation stores the provider status, and refresh/webhook updates follow the same transition rules as top-ups.
 </Callout>
 
 ## Milestone
