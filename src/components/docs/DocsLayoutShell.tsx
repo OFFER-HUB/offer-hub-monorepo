@@ -117,7 +117,7 @@ export function DocsLayoutShell({ nav, children }: DocsLayoutShellProps) {
                 </div>
 
                 {headings.length > 0 && (
-                  <div className="xl:hidden mt-20 pt-10 border-t border-theme-border/20 print:hidden">
+                  <div className="xl:hidden mt-20 pt-10 border-t border-[color-mix(in_srgb,var(--color-border)_20%,transparent)] print:hidden">
                     <TableOfContents headings={headings} />
                   </div>
                 )}
@@ -135,7 +135,7 @@ export function DocsLayoutShell({ nav, children }: DocsLayoutShellProps) {
         </div>
       </div>
 
-      <footer className="border-t border-theme-border/20 print:hidden">
+      <footer className="border-t border-[color-mix(in_srgb,var(--color-border)_20%,transparent)] print:hidden">
         <div className="mx-auto flex max-w-[1800px] flex-wrap items-center gap-x-2 gap-y-1 px-6 py-4 lg:px-12">
           <nav aria-label="Documentation footer" className="flex flex-wrap items-center">
             {[
