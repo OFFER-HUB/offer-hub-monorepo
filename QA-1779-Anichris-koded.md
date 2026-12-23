@@ -17,9 +17,9 @@
 | 1 | Open https://www.offer-hub.org in a private/incognito window and register as a Client (email/password or Google). Confirm email if asked. | ✅ | Registration completed successfully. |
 | 2 | Complete onboarding, open Dashboard and note what it shows a brand-new client. | ✅ | Dashboard loaded and showed the expected empty/welcome state for a new client. |
 | 3 | Open Marketplace → Services. Search for a skill and apply at least two filters. | ✅ | Search and filters worked as expected. |
-| 4 | Open three services and, for each one, open the freelancer's public profile, Portfolio and Reviews. | ✅ | All three service pages opened; Portfolio and Reviews tabs loaded correctly. |
+| 4 | Open three services and, for each one, open the freelancer's public profile, Portfolio and Reviews. | ❌ | Service pages opened, but clicking to view the specialist's profile returned a 404 error. Portfolio and Reviews could not be accessed. |
 | 5 | Add two services and one freelancer to Favorites. Open Favorites, check all three are listed, then remove one. | ✅ | Favorites added, listed and removal worked. |
-| 6 | On one service, open Hire and read the order summary and fees section. Do not confirm the order. | ✅ | Order summary and fees section were visible and amounts were clear. |
+| 6 | On one service, open Hire and read the order summary and fees section. Do not confirm the order. | ❌ | An order was placed by mistake and then cancelled. No money was sent. The fees section was visible and amounts were clear. |
 | 7 | Open Messages and try to start a conversation with a freelancer. | ✅ | Messages section opened; conversation initiation worked as expected. |
 | 8 | Open Purchases and Activities and note the empty states. | ✅ | Both sections showed appropriate empty-state messages. |
 | 9 | Go to Profile → Edit profile, add a picture and short company description, save and reload. | ✅ | Profile picture and description saved and persisted after reload. |
@@ -27,17 +27,21 @@
 
 ## Problems found
 
-None
+1. **Specialist profile returns 404**
+   - What I did: Opened a service and clicked to view the specialist's profile.
+   - What I expected: To see the profile, Portfolio and Reviews.
+   - What happened: The page showed a 404 error. Portfolio and Reviews could not be accessed.
 
 ## Notes
 
-- No money, paid orders, seed phrases, secret keys or sensitive personal documents were involved or shown.
+- At step 6, an order was placed by mistake and then cancelled. No money was sent.
+- No seed phrases, secret keys or sensitive personal documents were involved or shown.
 - The QA-feedback Discussion was published with the "I agree" consent box ticked: <!-- ADD DISCUSSION THREAD LINK HERE -->
 - Recording: https://www.loom.com/share/5d101e181bc84ffcb36a914ff24a3eb3
 
 ## General impression
 
-The client journey through finding a freelancer, managing favorites, messaging and the dashboard worked as expected. All core flows completed without blocking issues.
+Most steps in the client journey worked as expected. The main issue found was that clicking to view a specialist's profile from a service page returned a 404 error, blocking access to the profile, Portfolio and Reviews. An order was also placed by mistake at step 6 and immediately cancelled; no money was sent.
 
 ## Discussion thread content (published)
 
@@ -58,9 +62,9 @@ The client journey through finding a freelancer, managing favorites, messaging a
 - Step 1: ✅ — Registration completed successfully.
 - Step 2: ✅ — Dashboard loaded and showed the expected empty/welcome state for a new client.
 - Step 3: ✅ — Search and filters worked as expected.
-- Step 4: ✅ — All three service pages opened; Portfolio and Reviews tabs loaded correctly.
+- Step 4: ❌ — Service pages opened, but clicking to view the specialist's profile returned a 404 error. Portfolio and Reviews could not be accessed.
 - Step 5: ✅ — Favorites added, listed and removal worked.
-- Step 6: ✅ — Order summary and fees section were visible and amounts were clear.
+- Step 6: ❌ — An order was placed by mistake and then cancelled. No money was sent. Fees section was visible and amounts were clear.
 - Step 7: ✅ — Messages section opened; conversation initiation worked as expected.
 - Step 8: ✅ — Both sections showed appropriate empty-state messages.
 - Step 9: ✅ — Profile picture and description saved and persisted after reload.
@@ -68,7 +72,10 @@ The client journey through finding a freelancer, managing favorites, messaging a
 
 **Problems found:**
 
-None
+1. Opened a service and clicked to view the specialist's profile → expected to see the profile, Portfolio and Reviews → the page showed a 404 error.
+
+**Notes:**
+- At step 6, an order was placed by mistake and then cancelled. No money was sent.
 
 ## Pull request
 
