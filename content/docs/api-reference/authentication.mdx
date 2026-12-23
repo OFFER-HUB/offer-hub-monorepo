@@ -1,104 +1,87 @@
----
+﻿---
 title: Authentication & Scopes
-description: Guide to credential types, API keys, scopes, and security best practices in the OFFER-HUB Orchestrator.
+description: Credential types, hybrid user sign-in, and scope model for the OFFER-HUB Orchestrator.
 order: 50
 section: API Reference
 ---
 
-The OFFER-HUB Orchestrator secures all API endpoints using Bearer token authentication. Requests must include an `Authorization` header with a valid credential.
+OFFER-HUB Orchestrator uses two credential kinds: an **API key** for server-to-server marketplace integration, and a **user session** (JWT) for signed-in marketplace users. Both are sent as Bearer tokens.
 
 ```http
 Authorization: Bearer <credential>
 ```
 
-## Credential Types
+## Credential types
 
-There are three types of credentials you can use to authenticate with the API, each suited for different security and lifecycle requirements.
+| Credential | Where it lives | Used by | Lifetime | Format / notes |
+| --- | --- | --- | --- | --- |
+| API key | Your marketplace backend only | Server-to-server API calls. Exchanged for a short-lived token before calling business endpoints. | Long-lived until rotated/revoked | `ohk_live_...`. Scopes: `read`, `write`, `support`. Never expose to clients and never send to business endpoints. |
+| Short-lived API token | Your marketplace backend or a trusted server-side session | Business endpoints that require an API-key context | 1 hour | `ohk_tok_...`. Minted with `POST /api/v1/auth/api-keys/:id/token` (`write` scope). The SDK caches and re-mints it automatically. |
+| User session | The signed-in user's client session | Orders, escrow, resolution, disputes, wallet, payouts, bank accounts, and KYC | 7 days | JWT returned by wallet sign-in or email/password sign-in (same session JWT). |
 
-### 1. Master Key (`OFFERHUB_MASTER_KEY`)
-- **Format:** Configured in your environment variables.
-- **Description:** The root administrative key that grants access to all endpoints with the `*` (all) scope. 
-- **When to use:** Use only for infrastructure provisioning, backend administration, or to generate initial API keys. **Never** expose this key to clients.
-
-### 2. API Key (`ohk_{env}_{id}_{random}`)
-- **Format:** Starts with `ohk_live_` or `ohk_test_`.
-- **Description:** Long-lived keys meant for server-to-server communication. They are restricted by specific scopes (e.g., `read`, `write`).
-- **When to use:** Use in your backend services to interact with the Orchestrator (e.g., creating orders, fetching lists).
-
-### 3. Temporary Token (`ohk_tok_*`)
-- **Format:** Starts with `ohk_tok_`.
-- **Description:** Short-lived tokens that expire exactly 1 hour after creation. 
-- **When to use:** Ideal for temporary operations, limited-time access grants, or specific client-side handoffs that require strict timeboxing without exposing a permanent API key.
-
-## Scopes & Permissions
-
-Every endpoint in the Orchestrator enforces permission checks based on the scopes attached to your API key or token, verified via `@Scopes` decorators in the codebase.
-
-| Scope | Description | Associated Endpoints | Source Controller |
-|-------|-------------|----------------------|-------------------|
-| `*` | Full access. Automatically applied to the Master Key. | All endpoints | `apps/api/src/modules/auth/guards/scope.guard.ts` |
-| `support` | Administrative access for management and auditing. | `/auth/api-keys`, `/audit/logs` | `apps/api/src/modules/auth/auth.controller.ts`, `apps/api/src/modules/audit/audit.controller.ts` |
-| `write` | Write access to modify resources and generate tokens. | `/auth/token`, POST/PUT/PATCH routes | `apps/api/src/modules/auth/auth.controller.ts` |
-| `read` | Read-only access to view resources. | GET routes | Various |
-
-<Callout type="note">
-  **Unscoped Endpoints:** Some specific endpoints in the Orchestrator deliberately declare **no guards and no scopes** (e.g., they lack the `@Scopes()` decorator). 
-  - Escrow endpoints: `apps/api/src/modules/orders/orders.controller.ts`
-  - Resolution endpoints: `apps/api/src/modules/resolution/resolution.controller.ts`
+<Callout type="warning">
+  Keep `ohk_live_...` keys on your backend. Exchange them for a one-hour `ohk_tok_...` token before calling business endpoints. Never embed API keys in browser or mobile code.
 </Callout>
 
-## Key Lifecycle
+## API key scopes
 
-Managing your API keys and tokens involves four primary operations. 
+API keys and short-lived API tokens carry scopes. Endpoints enforce scopes with server-side guards.
 
-### 1. Create an API Key
-Generate a long-lived API key. **Requires the `support` scope** (usually performed using the `OFFERHUB_MASTER_KEY`).
+| Scope | Description | Typical use |
+| --- | --- | --- |
+| `read` | Read access to resources. | Read-only server integrations. |
+| `write` | Write access to resources. | Creating users, minting short-lived tokens, and other write operations. |
+| `support` | Support and management access. | Listing API keys and other support-scoped operations. |
 
-<Badge variant="primary">POST</Badge> `/api/v1/auth/api-keys`
+The bootstrap master key used by a self-hoster to create the first API key is documented in the [Self-Hosting guide](/docs/guide/self-hosting). It is not an API key and is not used by marketplace integrations.
 
-```bash
-curl -X POST https://api.offer-hub.org/api/v1/auth/api-keys \
-  -H "Authorization: Bearer YOUR_OFFERHUB_MASTER_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Production Backend", "scopes": ["read", "write"]}'
-```
+## User sessions (hybrid auth)
 
-### 2. List API Keys
-Retrieve a list of all active API keys. **Requires the `support` scope.**
+A user can sign in two ways. Both produce the **same session JWT** (valid for 7 days).
 
-<Badge variant="primary">GET</Badge> `/api/v1/auth/api-keys`
+- **Wallet sign-in:** the user proves wallet ownership by signing a server-issued challenge message in their Stellar wallet. `POST /api/v1/auth/wallet/challenge` returns the message; `POST /api/v1/auth/wallet/verify` verifies the signature and returns the session JWT.
+- **Email/password sign-in:** `POST /api/v1/auth/register` and `POST /api/v1/auth/login` return the same kind of session JWT. Email verification and password recovery endpoints are public; password change and verification-send require an authenticated user session.
 
-```bash
-curl https://api.offer-hub.org/api/v1/auth/api-keys \
-  -H "Authorization: Bearer YOUR_OFFERHUB_MASTER_KEY"
-```
+OAuth sign-in is also supported (`/api/v1/auth/oauth/*`) and produces the same session JWT.
 
-### 3. Generate a Temporary Token
-Create a 1-hour `ohk_tok_*` token. **Requires the `write` scope.**
+<MermaidDiagram
+  caption="Wallet sign-in: challenge, client-side signature, verify, then the same 7-day session JWT"
+  chart={`
+sequenceDiagram
+    participant User as User wallet (Wallets Kit)
+    participant App as Marketplace app
+    participant API as Orchestrator API
 
-<Badge variant="primary">POST</Badge> `/api/v1/auth/token`
+    App->>API: POST /api/v1/auth/wallet/challenge (public)
+    API-->>App: challenge message
+    App->>User: request signature
+    User-->>App: signed message
+    App->>API: POST /api/v1/auth/wallet/verify (public)
+    API-->>App: session JWT (7 days)
+  `}
+/>
 
-```bash
-curl -X POST https://api.offer-hub.org/api/v1/auth/token \
-  -H "Authorization: Bearer ohk_live_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"scopes": ["read"]}'
-```
+## API key lifecycle
 
-### 4. Verify Identity (Get Me)
-Check the identity and granted scopes of the currently authenticated credential.
+1. Create an API key with `POST /api/v1/auth/api-keys` (`support` scope). The key value is returned only at creation.
+2. Store the key in your backend secret manager.
+3. Exchange the API key for a one-hour token with `POST /api/v1/auth/api-keys/:id/token` (`write` scope) when calling business endpoints. The SDK caches and re-mints this token.
+4. List keys with `GET /api/v1/auth/api-keys` (`support` scope). Values are never returned after creation.
+5. Inspect the current credential with `GET /api/v1/auth/me`.
 
-<Badge variant="primary">GET</Badge> `/api/v1/auth/me`
+See [Auth Endpoints](/docs/api-reference/auth) for the per-endpoint reference.
 
-```bash
-curl https://api.offer-hub.org/api/v1/auth/me \
-  -H "Authorization: Bearer ohk_live_xxxxxxxxxxxx"
-```
+## Security guidance
 
-## Security Guidance
+- **Server-side only:** never expose `ohk_live_...` keys or master credentials in frontend code, mobile apps, or public repositories.
+- **Least privilege:** grant only the scopes each integration needs (`read`, `write`, `support`).
+- **Short-lived tokens:** use the 1-hour `ohk_tok_...` token for business requests; let the SDK refresh it.
+- **User sessions:** treat the 7-day user JWT as a user credential. Store it securely and clear it on sign-out.
+- **Rotation:** rotate API keys immediately if exposure is suspected.
 
-To ensure the security of your integration, adhere to the following best practices:
+## Related documentation
 
-- **Server-Side Only:** Never embed `ohk_live_` API keys or the `OFFERHUB_MASTER_KEY` in frontend code, mobile apps, or public repositories. All requests to the Orchestrator should originate from your secure backend servers.
-- **Key Rotation:** If you suspect an API key has been compromised, generate a new key via `POST /auth/api-keys`, update your application configurations to use the new key, and delete the compromised key immediately. 
-- **Principle of Least Privilege:** Always grant the minimum required scopes. Do not use the Master Key for everyday API requests; generate specific keys with `read` or `write` access instead.
+- [Auth Endpoints](/docs/api-reference/auth)
+- [Users Endpoints](/docs/api-reference/users)
+- [Wallets Guide](/docs/guide/wallets)
+- [Security Best Practices](/docs/guide/security)

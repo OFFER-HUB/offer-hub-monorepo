@@ -138,7 +138,7 @@ export function Footer({ hasReleases }: FooterProps = {}) {
             <div className="flex flex-col gap-6 md:w-72 md:flex-shrink-0 min-w-0 w-full max-w-full">
               <Link
                 href="/"
-                className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary rounded-xl w-fit"
+                className="flex items-center gap-2.5 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary rounded-xl w-fit"
               >
                 <Logo height={36} />
               </Link>
@@ -186,14 +186,14 @@ export function Footer({ hasReleases }: FooterProps = {}) {
                                 new CustomEvent(COOKIE_PREFERENCES_EVENT)
                               );
                             }}
-                            className="inline-flex items-center min-h-11 rounded-xl text-sm text-content-secondary hover:text-content-primary transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary"
+                            className="inline-flex items-center min-h-11 min-w-11 rounded-xl text-sm text-content-secondary hover:text-content-primary transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary"
                           >
                             {link.label}
                           </a>
                         ) : (
                           <Link
                             href={link.href}
-                            className="inline-flex items-center min-h-11 rounded-xl text-sm text-content-secondary hover:text-content-primary transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary"
+                            className="inline-flex items-center min-h-11 min-w-11 rounded-xl text-sm text-content-secondary hover:text-content-primary transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary"
                           >
                             {link.label}
                           </Link>

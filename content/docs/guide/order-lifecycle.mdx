@@ -1,0 +1,127 @@
+---
+title: How an OfferHub order works
+description: From agreement to payout - how escrow, deliveries, deadlines and disputes protect clients and freelancers.
+order: 18
+section: Guides
+---
+
+<Callout type="note">
+  This guide describes the OFFER-HUB marketplace app. If you integrate the
+  Orchestrator API, the [Escrow Guide](/docs/guide/escrow) is the
+  integrator-facing reference.
+</Callout>
+
+## Overview
+
+Every OFFER-HUB order protects both sides the same way: the client locks the money in a Soroban escrow contract before work starts, and nobody - including OFFER-HUB - can take it from there. Client and freelancer agree on the scope first, then the freelancer delivers, the client reviews, and the escrow releases the payment.
+
+## The lifecycle at a glance
+
+```mermaid
+stateDiagram-v2
+    [*] --> AwaitingPayment: Client and freelancer agree
+    AwaitingPayment --> SecuringFunds: Client pays
+    AwaitingPayment --> Expired: 72h without payment
+    SecuringFunds --> InProgress: Escrow funded
+    InProgress --> InReview: Freelancer delivers
+    InReview --> ChangesRequested: Client asks for changes
+    ChangesRequested --> InReview: Freelancer resubmits
+    InReview --> Completed: Client approves
+    InReview --> Completed: Review window ends (client silent)
+    InProgress --> InDispute: Dispute opened
+    InReview --> InDispute: Dispute opened
+    InDispute --> Completed: Resolved in favour of the freelancer
+    InDispute --> Refunded: Resolved in favour of the client
+    InProgress --> Cancelled: Client cancels after the deadline
+    AwaitingPayment --> Cancelled: Cancelled before payment
+    Completed --> [*]
+    Refunded --> [*]
+    Cancelled --> [*]
+    Expired --> [*]
+```
+
+States you see in the app: **Awaiting payment**, **Securing funds**, **In progress**, **In review**, **Changes requested**, **In dispute**, **Completed**, **Refunded**, **Cancelled**, **Expired**.
+
+## 1. Agree before paying
+
+Before any money moves, you agree on the work:
+
+- **Scope:** the deliverables and between 1 and 10 acceptance criteria.
+- **Revisions:** how many rounds of changes are included.
+- **Review days:** how long the client has to review a delivery.
+- **Price and deadline.**
+
+The scope is fixed at this point: once it is paid, it cannot be edited. A job request waits 48 hours for an answer, and an agreed order waits 72 hours for payment before it expires.
+
+## 2. Funds are locked in escrow
+
+When the client pays, the amount is locked in a Soroban escrow contract on Stellar.
+
+- The client cannot pull the money back unilaterally.
+- The freelancer cannot take it before delivering.
+- OFFER-HUB itself never holds the funds; it only acts on the rules both sides agreed to.
+
+If creating or funding the escrow stalls for more than 30 minutes, the client can retry or cancel.
+
+## 3. Delivering work
+
+A delivery contains:
+
+- **Previews** - files the client can see.
+- **Exactly one final package** - private, locked until the payment is released.
+- **A note** and **every acceptance criterion checked**.
+
+A fingerprint (SHA-256 hash) of the final package is recorded on-chain with the delivery. Deliveries are immutable: to correct something, the freelancer makes a new delivery (Delivery n+1).
+
+## 4. Review and changes
+
+Once a delivery is in, the client can:
+
+- **Approve and release** the payment.
+- **Request changes**, flagging the criteria that are not met. There are at most 2 revision rounds, each with a deadline of at least 2 days.
+- **Dispute** the delivery.
+
+The client has a review window of 5 days (7 days for orders over 500 USDC), extendable once by 3 days. If the client stays silent until it ends, the order becomes **Ready to claim**: the freelancer signs one claim and the platform resolves 100% of the escrow to them.
+
+## 5. When someone goes silent
+
+- **Client silent after a delivery** → the freelancer claims the payment (see above).
+- **Freelancer late** (24 hours past the delivery deadline) → the client can cancel and get a refund.
+- **Dispute respondent silent** → after 4 days without an answer, the opener wins.
+- **Payout signature**: only the freelancer can sign it. The system only reminds them (after 1, 3 and 7 days).
+
+## 6. Disputes
+
+Open a dispute when you and the other side cannot agree. Explain what happened and attach evidence. The other side has 4 days to respond, and evidence can be added until day 7.
+
+A dispute can end in:
+
+- a **release** of the payment to the freelancer,
+- a **refund** to the client,
+- or a **split** between the two.
+
+Resolutions are published in the public resolution log. Once a delivery exists, refunds only happen through a dispute.
+
+## 7. Getting paid
+
+When the order completes, the escrow releases to the freelancer's wallet. From there the freelancer can keep the USDC or withdraw it to a bank account. See [Withdrawals](/docs/guide/withdrawals).
+
+## Protections summary
+
+| Risk                            | Protection                                            | Who it protects |
+| ------------------------------- | ----------------------------------------------------- | --------------- |
+| Client does not pay             | Order expires; no work starts                         | Freelancer      |
+| Freelancer does not deliver     | Client can cancel and be refunded after the deadline  | Client          |
+| Client is silent after delivery | Freelancer claims the payment after the review window | Freelancer      |
+| Work does not match the scope   | Changes requested, then dispute with evidence         | Client          |
+| Disagreement                    | Dispute with deadlines and a public resolution log    | Both            |
+| Funds mismanaged                | Soroban escrow; OFFER-HUB never holds the money        | Both            |
+
+_Last verified: December 2026_
+
+## Related guides
+
+- [Escrow Guide](/docs/guide/escrow)
+- [Disputes Guide](/docs/guide/disputes)
+- [Wallets](/docs/guide/wallets)
+- [Withdrawals](/docs/guide/withdrawals)

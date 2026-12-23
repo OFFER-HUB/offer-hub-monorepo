@@ -1,89 +1,76 @@
 ---
 title: Getting Started
-description: Learn how OFFER-HUB works and how to integrate it into your marketplace in minutes.
+description: Learn what OFFER-HUB Orchestrator is today and how to add non-custodial escrow payments to your own marketplace.
 order: 1
 section: Getting Started
 ---
 
-OFFER-HUB Orchestrator is a **self-hosted payments and escrow backend** for service marketplaces. It handles the financial plumbing — escrow, balance management, dispute resolution, and USDC transactions on Stellar — so you can focus on building your marketplace product.
+OFFER-HUB Orchestrator is a **self-hosted, non-custodial escrow and payments orchestrator on Stellar**. It is built for teams that run the Orchestrator to add escrow payments to their own marketplace.
 
-> **New to OFFER-HUB?** Read the [Architecture Overview](/docs/guide/architecture) first to understand the self-hosted, per-marketplace, non-custodial design before diving into integration.
-
-## Overview
-
-OFFER-HUB solves the hardest problems in marketplace payments:
-
-| Challenge | Orchestrator Solution |
-|-----------|----------------------|
-| Holding buyer funds securely | Non-custodial escrow via Trustless Work smart contracts |
-| Preventing double-spending | Atomic balance operations + idempotency keys |
-| Handling "seller didn't deliver" | Built-in dispute workflow with SPLIT resolution |
-| Managing crypto wallets for non-crypto users | Invisible Stellar wallets (Web2 UX) |
-| Tracking payment state | State machine with full audit log |
-| Real-time notifications | SSE event stream |
-
-<Callout type="tip">
-  Without the Orchestrator, building all of this could take 6-12 months. With it, you can integrate in a few days.
-</Callout>
-
-## Prerequisites
-
-Before you begin, ensure you have the following installed:
-
-| Requirement | Version | Purpose |
-|-------------|---------|---------|
-| Node.js | 20+ | Runtime environment |
-| npm or pnpm | Latest | Package management |
-| PostgreSQL | 14+ | Database |
-| Redis | 6+ | Caching and queues |
-| Git | Latest | Version control |
-
-You'll also need:
-
-- A Stellar testnet account (for development)
-- Basic familiarity with REST APIs
-- A marketplace application to integrate with
+The public [OFFER-HUB Orchestrator repository](https://github.com/OFFER-HUB/OFFER-HUB) is the **starter shell**: the base a team clones to build its own marketplace on top of the Orchestrator. It is not the full, current product source.
 
 <Callout type="note">
-  For production, you'll need a Stellar mainnet account with USDC trustline and a Trustless Work API key.
+  The network is live on **Stellar mainnet**. A public **testnet sandbox** is also available for development and testing.
 </Callout>
 
-## Installation
+## What exists today
 
-Follow the [Installation guide](/docs/installation) to get a running Orchestrator. The fastest path is the one-command setup wizard:
-
-<CommandLine>npx create-offer-hub-orchestrator</CommandLine>
-
-It configures your `.env`, runs migrations, and bootstraps the platform user automatically. For a complete walkthrough of every prompt and generated file, see the [Scaffolder Guide](/docs/guide/scaffolder). A manual Docker-based setup is also available for custom environments.
-
-<Callout type="tip">
-  The setup wizard takes about 2 minutes. You'll have a running API at `http://localhost:4000` when you're done.
-</Callout>
-
-## Creating an API Key
-
-After installation, you need an API key to make API calls. The fastest way is with the CLI:
-
-<CommandLine>npm install -g @offerhub/cli && offerhub keys create</CommandLine>
-
-You can also create keys with `curl` — see the [Installation guide](/docs/installation#creating-your-first-api-key) for both methods.
-
-## Next Steps
-
-Once the Orchestrator is running, explore these guides:
-
-- [Architecture Overview](/docs/guide/architecture) — Self-hosted, per-marketplace, non-custodial design
-- [Scaffolder Guide](/docs/guide/scaffolder) — One-command interactive setup wizard (`create-offer-hub-orchestrator`)
-- [CLI Guide](/docs/guide/cli) — Manage API keys and configuration from the command line
-- [Quick Start](/docs/guide/quick-start) — Create your first user and order in 5 minutes
-- [Orchestrator Guide](/docs/guide/orchestrator) — Deep dive into the Orchestrator architecture
-- [Escrow Flows](/docs/guide/escrow) — Learn about escrow states and transitions
-- [Orders Guide](/docs/guide/orders) — Complete order lifecycle documentation
-- [Disputes](/docs/guide/disputes) — Handle disputes and resolutions
-- [API Reference](/docs/api-reference/overview) — Full REST API documentation
-- [Events Reference](/docs/api-reference/events) — SSE event envelope, subscriptions, and catalog
-- [SDK Quick Start](/docs/sdk/quick-start) — Use the TypeScript SDK
+| Capability | What it does |
+| --- | --- |
+| Trustless Work escrows | Soroban escrow contracts on Stellar hold buyer funds in USDC until the order settles. |
+| Client-side signing | Users sign unsigned transactions in **Stellar Wallets Kit** (Freighter/Varial, Lobstr, xBull). The server never signs for a user. |
+| Hybrid auth | Marketplace backend uses API keys (`ohk_live_...`, scopes `read`, `write`, `support`) exchanged for a 1-hour `ohk_tok_...` token. Users sign in with email/password or a wallet and get the same 7-day session JWT. |
+| BlindPay off-ramp | Sellers receive released order payouts to local bank accounts in exactly 4 corridors: Brazil (`BR`), Mexico (`MX`), Argentina (`AR`), Colombia (`CO`). |
+| Orders and disputes | Order lifecycle, disputes, and full release, full refund, or split resolutions. |
+| Operations | Idempotency, webhooks, events, audit logs, and background jobs. |
 
 <Callout type="note">
-  Need help? Join our [Discord community](https://discord.gg/offerhub) or open an issue on [GitHub](https://github.com/OFFER-HUB/offer-hub-monorepo/issues).
+  **Invisible wallets** and **Claim your wallet** (90 days) are available in the testnet sandbox only. On mainnet, users sign with their own wallet.
 </Callout>
+
+## How a payment moves
+
+1. Your marketplace backend creates an order with its API key.
+2. The buyer receives an unsigned escrow transaction and signs it in a Stellar wallet.
+3. The signed transaction is submitted to the Orchestrator. Funds are held in a Trustless Work escrow contract in USDC.
+4. When work is delivered, the order settles through release, refund, or a dispute resolution.
+5. A seller can request a BlindPay bank payout for a released order in a supported corridor, and signs the payout transaction client-side.
+
+## Order statuses
+
+`ORDER_CREATED`, `FUNDS_RESERVED`, `ESCROW_CREATING`, `ESCROW_FUNDING`, `ESCROW_FUNDED`, `IN_PROGRESS`, `DELIVERED`, `RELEASE_REQUESTED`, `RELEASED`, `REFUND_REQUESTED`, `REFUNDED`, `DISPUTED`, `CLOSED`.
+
+## Disputes
+
+A dispute reason is `NOT_DELIVERED`, `QUALITY_ISSUE`, or `OTHER`. The buyer or the seller can open a dispute. The dispute moves `OPEN` → `UNDER_REVIEW` → `RESOLVED`. Outcomes are `FULL_RELEASE`, `FULL_REFUND`, or `SPLIT`.
+
+## API conventions
+
+- **IDs** use a prefix plus 32 random characters, for example `ord_...` or `usr_...`. They are not UUIDs.
+- **Success responses** use `{ data, meta? }`.
+- **Error responses** use `{ error: { code, message, details? } }`.
+- **Idempotency-Key** is supported on `POST /orders`, `POST /orders/:id/escrow/submit`, and `POST /orders/:orderId/payout/submit`.
+
+## First steps
+
+1. Read [Installation](/docs/installation) to run the starter shell locally, or [Self-Hosting](/docs/guide/self-hosting) to deploy it.
+2. Set `OFFERHUB_MASTER_KEY=your-master-key` for the first boot.
+3. Use the master key once to create the first API key with the `support` scope.
+4. Use that key to create `read` and `write` API keys for your marketplace backend.
+5. Follow [Quick Start](/docs/guide/quick-start) to create your first order.
+
+<Callout type="warning">
+  Keep the master key out of application code. Use it only for the first API key bootstrap, then use scoped keys for your backend.
+</Callout>
+
+## Explore the guides
+
+- [Architecture](/docs/guide/architecture) — Self-hosted, per-marketplace, non-custodial design
+- [Orchestrator](/docs/guide/orchestrator) — Payment flow, statuses, and error handling
+- [Self-Hosting](/docs/guide/self-hosting) — Deployment, configuration, and the API key bootstrap
+- [CLI](/docs/guide/cli) — Manage API keys from the terminal (`@offerhub/cli` 1.0.0)
+- [Quick Start](/docs/guide/quick-start) — Create your first order
+- [Build Your First Marketplace](/docs/guide/build-your-first-marketplace) — End-to-end tutorial
+- [SDK Quick Start](/docs/sdk/quick-start) — Use `@offerhub/sdk` 3.0.0
+- [API Reference](/docs/api-reference/overview) — REST API documentation
+- [Troubleshooting](/docs/guide/troubleshooting) — Common failures and fixes

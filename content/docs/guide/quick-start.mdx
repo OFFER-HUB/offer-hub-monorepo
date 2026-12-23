@@ -1,25 +1,46 @@
 ---
 title: Quick Start
-description: Create your first user and order in 5 minutes.
+description: Create your first order in minutes with the OFFER-HUB Orchestrator API.
 order: 11
 section: Guides
 ---
 
-This guide walks you through your first API calls with OFFER-HUB Orchestrator. By the end, you'll have created a user, checked their balance, and understand the basic flow.
+This guide walks through your first API calls with OFFER-HUB Orchestrator. You will bootstrap API keys, create users, create an order, and see the escrow step.
 
 <Callout type="tip">
-  Make sure you've completed the [Installation](/docs/installation) first and have your API key ready.
+  Complete [Installation](/docs/installation) first and keep your API key ready.
 </Callout>
 
 ## Prerequisites
 
-You need:
-- A running Orchestrator instance (`http://localhost:4000`)
-- An API key (`ohk_live_...`)
+- A running Orchestrator instance (`http://localhost:4000` or your own deployment)
+- A scoped API key (`ohk_live_...`) for your marketplace backend
 
-## Step 1: Create a User
+## Step 1 — Bootstrap API keys
 
-Register a buyer in the system. Pick your language below — the docs remember your choice on every page:
+If you have not created keys yet, set `OFFERHUB_MASTER_KEY=your-master-key` in the Orchestrator environment. Use it once to create the first API key with the `support` scope:
+
+```bash
+curl -X POST "http://localhost:4000/api/v1/auth/api-keys" \
+  -H "Authorization: Bearer your-master-key" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Bootstrap support key", "scopes": ["support"]}'
+```
+
+Then create a `read`/`write` key for your marketplace backend:
+
+```bash
+curl -X POST "http://localhost:4000/api/v1/auth/api-keys" \
+  -H "Authorization: Bearer ohk_live_your_support_key" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Marketplace backend", "scopes": ["read", "write"]}'
+```
+
+Use the returned `data.key` as your API key. You can also exchange a key for a 1-hour `ohk_tok_...` token with `POST /api/v1/auth/api-keys/{id}/token`.
+
+## Step 2 — Create users
+
+Create a buyer and a seller. IDs use a prefix plus 32 random characters.
 
 <CodeTabs
   label="Create a user"
@@ -28,11 +49,11 @@ Register a buyer in the system. Pick your language below — the docs remember y
       id: "curl",
       label: "cURL",
       language: "bash",
-      code: `curl -X POST http://localhost:4000/api/v1/users \\
-  -H "Authorization: Bearer ohk_live_your_api_key" \\
+      code: `curl -X POST "http://localhost:4000/api/v1/users" \\
+  -H "Authorization: Bearer ohk_live_your_api_key_here" \\
   -H "Content-Type: application/json" \\
   -d '{
-    "externalUserId": "your-user-123",
+    "externalUserId": "your-buyer-123",
     "email": "buyer@example.com",
     "type": "BUYER"
   }'`,
@@ -41,104 +62,48 @@ Register a buyer in the system. Pick your language below — the docs remember y
       id: "typescript",
       label: "TypeScript",
       language: "typescript",
-      code: `import { OfferHubSDK } from '@offerhub/sdk';
+      code: `import { OfferHubSDK } from "@offerhub/sdk";
 
 const sdk = new OfferHubSDK({
-  apiUrl: process.env.OFFERHUB_API_URL,
-  apiKey: process.env.OFFERHUB_API_KEY,
+  apiUrl: process.env.OFFERHUB_API_URL!,
+  apiKey: process.env.OFFERHUB_API_KEY!,
 });
 
-const user = await sdk.users.create({
-  externalUserId: 'your-user-123',
-  email: 'buyer@example.com',
-  type: 'BUYER',
+const buyer = await sdk.users.create({
+  externalUserId: "your-buyer-123",
+  email: "buyer@example.com",
+  type: "BUYER",
 });`,
     },
   ]}
 />
 
-Response:
+The response uses the success envelope:
 
 ```json
 {
   "data": {
-    "id": "usr_abc123def456",
-    "externalUserId": "your-user-123",
+    "id": "usr_a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6",
+    "externalUserId": "your-buyer-123",
     "email": "buyer@example.com",
     "type": "BUYER",
-    "status": "ACTIVE",
-    "created_at": "2026-02-25T12:00:00.000Z"
+    "status": "ACTIVE"
   }
 }
 ```
 
-<Callout type="note">
-  `externalUserId` is your system's user ID. Use it to link OFFER-HUB users to your marketplace users.
-</Callout>
+## Step 3 — Create an order
 
-## Step 2: Get Deposit Address
-
-Get the user's Stellar address for USDC deposits:
+Create an order between the buyer and seller. `POST /orders` supports `Idempotency-Key`.
 
 ```bash
-curl http://localhost:4000/api/v1/users/usr_abc123def456/wallet/deposit \
-  -H "Authorization: Bearer ohk_live_your_api_key"
-```
-
-Response:
-
-```json
-{
-  "data": {
-    "provider": "crypto",
-    "method": "stellar_address",
-    "address": "GCV24WNJYX...",
-    "asset": {
-      "code": "USDC",
-      "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
-    },
-    "network": "testnet",
-    "instructions": "Send USDC to this Stellar address. Deposits are detected automatically within seconds."
-  }
-}
-```
-
-Display this address to your user. When they send USDC, the balance is credited automatically.
-
-## Step 3: Check Balance
-
-Verify the user's balance:
-
-```bash
-curl http://localhost:4000/api/v1/users/usr_abc123def456/balance \
-  -H "Authorization: Bearer ohk_live_your_api_key"
-```
-
-Response:
-
-```json
-{
-  "data": {
-    "userId": "usr_abc123def456",
-    "available": "100.00",
-    "reserved": "0.00",
-    "currency": "USD"
-  }
-}
-```
-
-## Step 4: Create an Order
-
-Create an order between a buyer and seller:
-
-```bash
-curl -X POST http://localhost:4000/api/v1/orders \
-  -H "Authorization: Bearer ohk_live_your_api_key" \
+curl -X POST "http://localhost:4000/api/v1/orders" \
+  -H "Authorization: Bearer ohk_live_your_api_key_here" \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440008" \
+  -H "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440000" \
   -d '{
-    "buyerId": "usr_buyer123",
-    "sellerId": "usr_seller456",
+    "buyerId": "usr_your_buyer_id",
+    "sellerId": "usr_your_seller_id",
     "amount": "50.00",
     "currency": "USD",
     "title": "Logo Design",
@@ -146,174 +111,90 @@ curl -X POST http://localhost:4000/api/v1/orders \
   }'
 ```
 
-Response:
+The order starts in `ORDER_CREATED`.
 
-```json
-{
-  "data": {
-    "id": "ord_xyz789",
-    "status": "ORDER_CREATED",
-    "buyerId": "usr_buyer123",
-    "sellerId": "usr_seller456",
-    "amount": "50.00",
-    "currency": "USD",
-    "title": "Logo Design",
-    "created_at": "2026-02-25T12:05:00.000Z"
-  }
-}
+## Step 4 — Prepare and submit the escrow
+
+The Orchestrator coordinates a Trustless Work escrow in USDC.
+
+1. Reserve funds and prepare the escrow.
+2. The buyer signs the unsigned transaction in their Stellar wallet (Stellar Wallets Kit: Freighter/Varial, Lobstr, or xBull).
+3. Your backend submits the signed transaction with `POST /orders/:id/escrow/submit` and an `Idempotency-Key`.
+
+```http
+POST /api/v1/orders/ord_your_order_id/escrow/submit
+Authorization: Bearer ohk_live_your_api_key_here
+Idempotency-Key: 550e8400-e29b-41d4-a716-446655440001
 ```
 
-## Step 5: Reserve Funds
+The order moves through `FUNDS_RESERVED`, `ESCROW_CREATING`, `ESCROW_FUNDING`, `ESCROW_FUNDED`, and `IN_PROGRESS`.
 
-Lock the buyer's funds for this order:
+<Callout type="note">
+  The server never signs for the user. Use the `@offerhub/sdk` 3.0.0 types for the exact request fields of the escrow resource.
+</Callout>
 
-```bash
-curl -X POST http://localhost:4000/api/v1/orders/ord_xyz789/reserve \
-  -H "Authorization: Bearer ohk_live_your_api_key"
+## Step 5 — Settle the order
+
+When the buyer approves the work, release the funds:
+
+```http
+POST /api/v1/orders/ord_your_order_id/resolution/release
+Authorization: Bearer ohk_live_your_api_key_here
 ```
 
-Response:
+The order moves to `RELEASED` and then `CLOSED`.
 
-```json
-{
-  "data": {
-    "id": "ord_xyz789",
-    "status": "FUNDS_RESERVED"
-  }
-}
-```
+If the buyer and seller disagree, open a dispute with `POST /orders/{orderId}/resolution/dispute`. Reasons are `NOT_DELIVERED`, `QUALITY_ISSUE`, or `OTHER`. The dispute moves `OPEN` → `UNDER_REVIEW` → `RESOLVED`, with an outcome of `FULL_RELEASE`, `FULL_REFUND`, or `SPLIT`.
 
-The buyer's balance changes:
-- `available`: `50.00` (was `100.00`)
-- `reserved`: `50.00` (was `0.00`)
+## Step 6 — Use the TypeScript SDK
 
-## Step 6: Create and Fund Escrow
-
-Lock funds in a blockchain smart contract:
-
-```bash
-# Create escrow contract
-curl -X POST http://localhost:4000/api/v1/orders/ord_xyz789/escrow \
-  -H "Authorization: Bearer ohk_live_your_api_key"
-
-# Fund the escrow (sends USDC on-chain)
-curl -X POST http://localhost:4000/api/v1/orders/ord_xyz789/escrow/fund \
-  -H "Authorization: Bearer ohk_live_your_api_key"
-```
-
-Order status progresses: `ESCROW_CREATING` → `ESCROW_FUNDING` → `ESCROW_FUNDED` → `IN_PROGRESS`
-
-## Step 7: Release Funds
-
-When the buyer approves the work:
-
-```bash
-curl -X POST http://localhost:4000/api/v1/orders/ord_xyz789/resolution/release \
-  -H "Authorization: Bearer ohk_live_your_api_key" \
-  -H "Content-Type: application/json" \
-  -d '{"requestedBy": "usr_buyer123"}'
-```
-
-Response:
-
-```json
-{
-  "data": {
-    "id": "ord_xyz789",
-    "status": "CLOSED"
-  }
-}
-```
-
-The seller's `available` balance is now credited with `50.00`.
-
-## Using the TypeScript SDK
-
-The same flow with the SDK:
+The same support with `@offerhub/sdk` 3.0.0:
 
 ```typescript
-import { OfferHubSDK } from '@offerhub/sdk';
+import { OfferHubSDK } from "@offerhub/sdk";
 
 const sdk = new OfferHubSDK({
-  apiUrl: 'http://localhost:4000',
-  apiKey: 'ohk_live_your_api_key'
+  apiUrl: process.env.OFFERHUB_API_URL!,
+  apiKey: process.env.OFFERHUB_API_KEY!,
 });
 
-// Create users
 const buyer = await sdk.users.create({
-  externalUserId: 'buyer-123',
-  email: 'buyer@example.com',
-  type: 'BUYER'
+  externalUserId: "buyer-123",
+  email: "buyer@example.com",
+  type: "BUYER",
 });
 
 const seller = await sdk.users.create({
-  externalUserId: 'seller-456',
-  email: 'seller@example.com',
-  type: 'SELLER'
+  externalUserId: "seller-456",
+  email: "seller@example.com",
+  type: "SELLER",
 });
 
-// Create order
-const order = await sdk.orders.create({
+const order = await sdk.withIdempotencyKey(
+  "550e8400-e29b-41d4-a716-446655440000"
+).orders.create({
   buyerId: buyer.id,
   sellerId: seller.id,
-  amount: '50.00',
-  currency: 'USD',
-  title: 'Logo Design'
+  amount: "50.00",
+  currency: "USD",
+  title: "Logo Design",
 });
 
-// Reserve funds
-await sdk.orders.reserve(order.id);
-
-// Create and fund escrow
-await sdk.orders.createEscrow(order.id);
-await sdk.orders.fundEscrow(order.id);
-
-// Release to seller
-await sdk.orders.release(order.id, 'Work completed');
+// User-scoped calls use the 7-day user session JWT.
+const userSdk = sdk.asUser("your-user-session-jwt");
 ```
 
-## Listening to Events
+## API conventions
 
-Subscribe to real-time updates via SSE:
-
-```typescript
-const events = new EventSource(
-  'http://localhost:4000/api/v1/events',
-  { headers: { Authorization: 'Bearer ohk_live_...' } }
-);
-
-events.onmessage = (e) => {
-  const event = JSON.parse(e.data);
-  console.log(`Event: ${event.eventType}`, event.payload);
-
-  // Handle specific events
-  switch (event.eventType) {
-    case 'balance.credited':
-      // Update UI with new balance
-      break;
-    case 'order.escrow_funded':
-      // Show "In Progress" status
-      break;
-    case 'order.closed':
-      // Show completion
-      break;
-  }
-};
-```
-
-## Common Errors
-
-| Error | Cause | Fix |
-|-------|-------|-----|
-| `INSUFFICIENT_FUNDS` | Balance too low | Check `available` before creating order |
-| `INVALID_STATE` | Wrong order status | Check current status before action |
-| `USER_NOT_FOUND` | Unknown user ID | Create user first |
-| `IDEMPOTENCY_CONFLICT` | Same key, different body | Use a new `Idempotency-Key` |
+- IDs use a prefix plus 32 random characters, not UUIDs.
+- Success responses use `{ data, meta? }`.
+- Errors use `{ error: { code, message, details? } }`.
+- `Idempotency-Key` is supported on `POST /orders`, `POST /orders/:id/escrow/submit`, and `POST /orders/:orderId/payout/submit`.
 
 ## Next Steps
 
-- [Orders Guide](/docs/guide/orders) - Complete order lifecycle
-- [Escrow Guide](/docs/guide/escrow) - How smart contract escrow works
-- [Deposits Guide](/docs/guide/deposits) - Adding funds to user balances
-- [SDK Reference](/docs/sdk/quick-start) - Full SDK documentation
-- [API Reference](/docs/api-reference/overview) - All endpoints
+- [Orders Guide](/docs/guide/orders) — Order lifecycle
+- [Escrow Guide](/docs/guide/escrow) — Escrow flow
+- [Build Your First Marketplace](/docs/guide/build-your-first-marketplace) — Full tutorial
+- [SDK Quick Start](/docs/sdk/quick-start) — SDK resources and credentials
+- [API Reference](/docs/api-reference/overview) — All endpoints

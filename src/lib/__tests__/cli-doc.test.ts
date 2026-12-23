@@ -36,8 +36,8 @@ describe("docs/guide/cli", () => {
       tokens: ["keys token", "1 hour", "3600"],
     },
     {
-      name: "includes cross-link to the scaffolder guide",
-      tokens: ["/docs/guide/scaffolder"],
+      name: "includes cross-link to the installation guide",
+      tokens: ["/docs/installation"],
     },
   ])("$name", ({ tokens }) => {
     const doc = getDocBySlug("guide/cli")!;
