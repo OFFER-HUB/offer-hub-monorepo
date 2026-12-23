@@ -1,0 +1,103 @@
+---
+title: Connect a wallet
+description: Connect a Stellar wallet so you can sign payouts and keep your funds ready for USDC.
+order: 35
+section: Guides
+---
+
+<Callout type="note">
+  This guide covers connecting a self-custody Stellar wallet to OFFER-HUB from the desktop browser. Last verified: December 20, 2026.
+</Callout>
+
+## Supported wallets
+
+OFFER-HUB supports three self-custody Stellar wallets on the desktop browser:
+
+| Wallet | Notes |
+| --- | --- |
+| Freighter (now Varial) | Browser extension for Chrome-based browsers. The wallet may appear as Varial in the app. |
+| Lobstr | Web wallet; sign in from the browser. |
+| xBull | Browser extension; supports Chrome-based browsers. |
+
+<Callout type="warning">
+  Wallet connection is designed for the desktop browser. Connect from the browser where your wallet extension or web wallet is installed.
+</Callout>
+
+## Connect and sign in
+
+Connecting your wallet lets you sign payout transactions with your own keys. OFFER-HUB never receives your secret key.
+
+<Steps
+  items={[
+    "Open Settings and find the Your wallets card (or use Connect Wallet in the header).",
+    "Select your wallet: Freighter/Varial, Lobstr, or xBull.",
+    "Approve the connection prompt in your wallet extension or web wallet.",
+    "Confirm your Stellar public address appears in OFFER-HUB."
+  ]}
+/>
+
+After you connect, the app shows your Stellar address. You use this wallet to sign the payout transaction whenever you withdraw.
+
+## Make it your primary wallet
+
+If you have more than one wallet, set the one you use for payouts as your primary wallet.
+
+<Steps
+  items={[
+    "Open Settings and find the Your wallets card.",
+    "Choose the wallet you want to use for payouts.",
+    "Select Set as primary.",
+    "Confirm; future payouts sign with this wallet."
+  ]}
+/>
+
+<Callout type="tip">
+  Keep the same primary wallet connected until a payout finishes. Switching wallets mid-flow can make the signed transaction fail.
+</Callout>
+
+## Get ready for USDC
+
+Your Stellar wallet must be prepared to hold and send USDC before you can withdraw. Prepare it once:
+
+<Steps
+  items={[
+    "Activate your Stellar account by funding it with a small amount of XLM.",
+    "Add the USDC trustline for the correct network (testnet or mainnet) by choosing Enable USDC.",
+    "Keep a small XLM balance (about 1.5 XLM) to cover transaction fees and reserves."
+  ]}
+/>
+
+| Requirement | Why |
+| --- | --- |
+| Funded account (XLM) | A Stellar account must be activated with XLM before it can hold assets. |
+| USDC trustline | Your account must opt in to USDC before it can receive it. |
+| ~1.5 XLM balance | Covers the minimum balance plus transaction fees when you sign a payout. |
+
+<Callout type="warning">
+  Make sure you are on the network that matches your environment. Testnet wallets and mainnet wallets are different; a wrong-network transaction will not work.
+</Callout>
+
+## Legacy custodial wallet and Claim Your Wallet
+
+For accounts created before self-custody wallets were introduced, OFFER-HUB keeps a legacy custodial wallet. In the testnet sandbox only, you may see a **Claim Your Wallet** option to move funds out of the legacy wallet.
+
+<Callout type="note">
+  Claim Your Wallet is available in the testnet sandbox only. Treat the legacy custodial wallet as a temporary holding place until you connect your own wallet.
+</Callout>
+
+## Troubleshooting
+
+| Problem | Likely cause | Fix |
+| --- | --- | --- |
+| Wallet does not appear | Extension not installed | Install Varial (formerly Freighter) or xBull, or open Lobstr in the browser. |
+| Popup blocked | Browser blocked the wallet prompt | Allow popups for the OFFER-HUB site and retry. |
+| Wrong network | Wallet is on testnet while app expects mainnet (or vice versa) | Switch the wallet to the correct network. |
+| Wallet locked | Extension or web wallet session expired | Unlock your wallet and connect again. |
+| Missing USDC trustline | Account never opted in to USDC | Select Enable USDC in the wallet readiness panel. |
+| Insufficient XLM | Balance below the minimum | Send a small amount of XLM to your Stellar address. |
+
+## Related guides
+
+- [Verify your identity](/docs/guide/verify-your-identity) — the verification step before withdrawal.
+- [Withdraw to your bank](/docs/guide/withdraw-to-your-bank) — how payouts use your connected wallet.
+- [Wallets guide](/docs/guide/wallets) — the integrator reference for OFFER-HUB wallets.
