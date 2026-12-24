@@ -36,8 +36,10 @@ const variantClasses: Record<ButtonVariant, string> = {
   danger: "bg-theme-error text-bg-elevated hover:brightness-95",
 };
 
+/** sm is 36px from the sm breakpoint up and 44px below it, so it is still a
+ *  44×44 tap target on phones (390px). */
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "h-9 px-3",
+  sm: "h-11 sm:h-9 px-3",
   md: "h-11 px-4",
   lg: "h-12 px-5",
 };

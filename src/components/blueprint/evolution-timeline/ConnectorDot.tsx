@@ -20,7 +20,7 @@ export function ConnectorDot({ phase, index }: ConnectorDotProps) {
       initial={{ scale: 0, opacity: 0 }}
       whileInView={{ scale: 1, opacity: 1 }}
       viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.4, delay: index * 0.05 }}
+      transition={{ duration: 0.3, delay: index * 0.05 }}
       className="absolute left-5 top-7 z-20 -translate-x-1/2 md:left-1/2"
     >
       <div

@@ -1,6 +1,6 @@
 ---
 title: Escrow Guide
-description: How blockchain-based escrow works in OFFER-HUB — fund locking, release flows, and dispute handling.
+description: How blockchain-based escrow works in OFFER-HUB â€” fund locking, release flows, and dispute handling.
 order: 16
 section: Guides
 ---
@@ -9,7 +9,7 @@ section: Guides
   This is the public API/SDK guide for integrators. For internal implementation detail (Orchestrator state machine, signer roles), see [`docs/guides/escrow.md`](https://github.com/OFFER-HUB/OFFER-HUB/blob/main/docs/guides/escrow.md) in the repo.
 </Callout>
 
-Escrow is the core security mechanism in OFFER-HUB. When a buyer pays for a service, funds are locked in a Stellar smart contract until the work is delivered and approved. Neither party can unilaterally access the funds — the contract enforces fair resolution.
+Escrow is the core security mechanism in OFFER-HUB. When a buyer pays for a service, funds are locked in a Stellar smart contract until the work is delivered and approved. Neither party can unilaterally access the funds â€” the contract enforces fair resolution.
 
 <Callout type="tip">
   Make sure you understand the [Order Lifecycle](/docs/guide/orders) before diving into escrow mechanics.
@@ -19,10 +19,10 @@ Escrow is the core security mechanism in OFFER-HUB. When a buyer pays for a serv
 
 OFFER-HUB uses [Trustless Work](https://trustlesswork.com) smart contracts on the Stellar blockchain for non-custodial escrow. This means:
 
-1. **Funds are on-chain** — Not in OFFER-HUB's database
-2. **Contract enforces rules** — Release requires proper signatures
-3. **Transparent** — Anyone can verify escrow state on Stellar
-4. **Non-custodial** — OFFER-HUB cannot access funds without proper authorization
+1. **Funds are on-chain** â€” Not in OFFER-HUB's database
+2. **Contract enforces rules** â€” Release requires proper signatures
+3. **Transparent** â€” Anyone can verify escrow state on Stellar
+4. **Non-custodial** â€” OFFER-HUB cannot access funds without proper authorization
 
 ### Escrow Participants
 
@@ -30,8 +30,8 @@ OFFER-HUB uses [Trustless Work](https://trustlesswork.com) smart contracts on th
 |------|-------------|
 | **Buyer** | Funds the escrow; approves milestones; signs fund-release transactions |
 | **Seller** | Receives funds; marks milestones as completed (`serviceProvider` role) |
-| **Platform** | OFFER-HUB's signer; acts as `disputeResolver` — required for any dispute resolution |
-| **Arbiter** | Trustless Work's smart contract; enforces that `disputeResolver` ≠ `disputer` on-chain |
+| **Platform** | OFFER-HUB's signer; acts as `disputeResolver` â€” required for any dispute resolution |
+| **Arbiter** | Trustless Work's smart contract; enforces that `disputeResolver` â‰  `disputer` on-chain |
 
 ## Escrow Lifecycle
 
@@ -40,7 +40,7 @@ OFFER-HUB uses [Trustless Work](https://trustlesswork.com) smart contracts on th
 The escrow contract follows the internal **Escrow state machine** below, generated from `ESCROW_TRANSITIONS` in `packages/shared/src/enums/escrow-status.enum.ts` in the orchestrator repository. The order around it follows the [Order lifecycle](/docs/guide/orders).
 
 <MermaidDiagram
-  caption="Internal Escrow state machine — every edge is an entry in ESCROW_TRANSITIONS"
+  caption="Internal Escrow state machine â€” every edge is an entry in ESCROW_TRANSITIONS"
   chart={`
 stateDiagram-v2
     [*] --> CREATING: Call TW API
@@ -119,18 +119,18 @@ curl -X POST http://localhost:4000/api/v1/orders/ord_xyz789/escrow/fund \
   -H "Authorization: Bearer ohk_live_your_api_key"
 ```
 
-This triggers an on-chain USDC transfer from the buyer's invisible wallet to the escrow contract.
+This triggers an on-chain USDC transfer from the buyer's connected Stellar wallet to the escrow contract (signed client-side).
 
 ### What Happens During Funding
 
-1. **Debit buyer's balance** — Reserved funds become locked
-2. **Sign transaction** — Platform signs with buyer's encrypted key
-3. **Submit to Stellar** — USDC sent to contract address
-4. **Confirm on-chain** — Wait for ledger confirmation
-5. **Update status** — Order becomes `IN_PROGRESS`
+1. **Debit buyer's balance** â€” Reserved funds become locked
+2. **Sign transaction** - Buyer signs the unsigned XDR client-side in their connected wallet
+3. **Submit to Stellar** â€” USDC sent to contract address
+4. **Confirm on-chain** â€” Wait for ledger confirmation
+5. **Update status** â€” Order becomes `IN_PROGRESS`
 
 <Callout type="note">
-  Funding typically takes 5-10 seconds. The order status progresses through `ESCROW_FUNDING` → `ESCROW_FUNDED` → `IN_PROGRESS`.
+  Funding typically takes 5-10 seconds. The order status progresses through `ESCROW_FUNDING` â†’ `ESCROW_FUNDED` â†’ `IN_PROGRESS`.
 </Callout>
 
 ## Releasing Funds
@@ -155,7 +155,7 @@ Releasing funds requires three separate Stellar transactions signed by different
 | 3 | `releaseFunds` | **Buyer** | `releaseSigner` |
 
 <Callout type="note">
-  The seller signs first to mark the milestone as completed, then the buyer signs twice — once to approve and once to trigger the actual fund transfer. All signing happens server-side via the parties' invisible wallets.
+  The seller signs first to mark the milestone as completed, then the buyer signs twice - once to approve and once to trigger the actual fund transfer. User-owned steps are signed client-side in the user's connected wallet; only platform-owned steps are signed by the platform signer.
 </Callout>
 
 Source: `apps/api/src/modules/resolution/resolution.service.ts` (`requestRelease`) passes `order.sellerId` to `changeMilestoneStatus`, then `order.buyerId` to `approveMilestone` and `releaseEscrow`; `apps/api/src/providers/trustless-work/clients/escrow.client.ts` maps those to the `change-milestone-status`, `approve-milestone` and `release-funds` contract functions, each requiring the matching role (`serviceProvider`, `approver`, `releaseSigner`) defined in `apps/api/src/providers/trustless-work/types/trustless-work.types.ts`.
@@ -166,7 +166,7 @@ Source: `apps/api/src/modules/resolution/resolution.service.ts` (`requestRelease
 flowchart LR
     A["Seller signs<br/>changeMilestoneStatus<br/>(serviceProvider)"] --> B["Buyer signs<br/>approveMilestone<br/>(approver)"]
     B --> C["Buyer signs<br/>releaseFunds<br/>(releaseSigner)"]
-    C --> D["USDC sent to seller<br/>Order: RELEASE_REQUESTED → RELEASED → CLOSED"]
+    C --> D["USDC sent to seller<br/>Order: RELEASE_REQUESTED â†’ RELEASED â†’ CLOSED"]
 `}
 />
 
@@ -189,7 +189,7 @@ flowchart LR
 
 ## Refunding (Dispute Flow)
 
-A refund is requested by the buyer — directly, or after either party opens a dispute (`openedBy` accepts `BUYER` or `SELLER`, per `DisputeOpenedBy` in `packages/shared/src/enums/dispute-status.enum.ts`).
+A refund is requested by the buyer â€” directly, or after either party opens a dispute (`openedBy` accepts `BUYER` or `SELLER`, per `DisputeOpenedBy` in `packages/shared/src/enums/dispute-status.enum.ts`).
 
 ### Step 1: Open Dispute
 
@@ -224,14 +224,14 @@ curl -X POST http://localhost:4000/api/v1/disputes/dsp_abc123/resolve \
 | 1 | `disputeEscrow` | **Buyer** | `approver` (disputer) |
 | 2 | `resolveDispute` (100% to buyer) | **Platform** | `disputeResolver` |
 
-Source: `apps/api/src/modules/resolution/resolution.service.ts` (`requestRefund`) — the first XDR is signed with the buyer's wallet, the second with the platform wallet configured by `PLATFORM_USER_ID`; the contract functions `dispute-escrow` and `resolve-dispute` live in `apps/api/src/providers/trustless-work/clients/escrow.client.ts`. Opening a dispute itself (`POST /orders/{id}/resolution/dispute`) writes the `DISPUTED` status only — `disputeEscrow` is submitted as part of the refund.
+Source: `apps/api/src/modules/resolution/resolution.service.ts` (`requestRefund`) prepares the dispute/refund XDR flow: the disputing-party step is signed client-side by the connected wallet, and the platform-resolution step is signed by the platform signer configured by `PLATFORM_USER_ID`. The contract functions `dispute-escrow` and `resolve-dispute` live in `apps/api/src/providers/trustless-work/clients/escrow.client.ts`. Opening a dispute itself (`POST /orders/{id}/resolution/dispute`) writes the `DISPUTED` status only - `disputeEscrow` is submitted as part of the refund.
 
 <Callout type="warning">
   Disputes require platform intervention. The smart contract won't transfer funds until the platform signs the `resolveDispute` transaction as `disputeResolver`.
 </Callout>
 
 <Callout type="danger">
-  **Role separation is enforced on-chain.** The `disputeResolver` must be a different party from the disputer. Because the buyer signs step 1, only the platform wallet — never the buyer or seller — can sign the resolution (step 2). This prevents either party from unilaterally reclaiming funds.
+  **Role separation is enforced on-chain.** The `disputeResolver` must be a different party from the disputer. The disputing party signs the dispute step client-side, and only the platform signer can sign the resolution step. This prevents either party from unilaterally reclaiming funds.
 </Callout>
 
 ## Using the SDK
@@ -252,7 +252,7 @@ const order = await sdk.orders.get('ord_xyz789');
 // Create escrow contract
 await sdk.orders.createEscrow(order.id);
 
-// Wait for contract creation (or use events) — the order advances to
+// Wait for contract creation (or use events) â€” the order advances to
 // ESCROW_FUNDING once Trustless Work confirms the deployment
 await sdk.orders.waitForStatus(order.id, 'ESCROW_FUNDING');
 
@@ -293,7 +293,7 @@ events.on('order.disputed', (data) => {
 OFFER-HUB tracks two types of balances:
 
 ### Off-Chain Balance
-
+Actual USDC in the user's connected Stellar wallet:
 Stored in the database for fast operations:
 
 ```json
@@ -303,10 +303,10 @@ Stored in the database for fast operations:
 }
 ```
 
-- **Available** — Can be used for new orders or withdrawn
-- **Reserved** — Locked for pending orders (before escrow funding)
+- **Available** â€” Can be used for new orders or withdrawn
+- **Reserved** â€” Locked for pending orders (before escrow funding)
 
-### On-Chain Balance
+  When escrow is funded, the reserved amount leaves the off-chain available balance and the funds move on-chain into the smart contract.
 
 Actual USDC in the user's Stellar wallet:
 
@@ -330,13 +330,13 @@ Actual USDC in the user's Stellar wallet:
   When escrow is funded, the reserved amount leaves both the off-chain balance AND the on-chain wallet. It's now in the smart contract.
 </Callout>
 
-## Platform Wallet
+## Platform Signer
 
-The platform wallet is a special Stellar account that:
+The platform signer is a platform-controlled Stellar account that:
 
-1. **Co-signs transactions** — Required for release/refund
-2. **Collects fees** — Platform fees are sent here
-3. **Never holds user funds** — Only signs, doesn't custody
+1. **Signs platform steps** - Required for platform-owned escrow actions such as resolution
+2. **Resolves disputes** - Can release to either party
+3. **Never holds user funds** - Signs platform transactions only; does not custody user wallets
 
 Configure it in your environment:
 
@@ -368,8 +368,8 @@ try {
     // Check if transaction was actually submitted
     const order = await sdk.orders.get(orderId);
     if (order.status === 'ESCROW_FUNDING') {
-      // Transaction pending — wait for the order.escrow_funded SSE event or poll
-      console.log('Funding in progress, waiting for confirmation...');
+      // Transaction pending â€” wait for the order.escrow_funded SSE event or poll
+| `INSUFFICIENT_FUNDS` | Connected wallet doesn't have enough USDC | Check balance/readiness before funding |
     }
   }
 }
@@ -377,7 +377,7 @@ try {
 
 ## Real-Time Escrow Events (SSE)
 
-Escrow lifecycle events are delivered over the [SSE event stream](/docs/api-reference/events) at `GET /api/v1/events` — there is no outbound webhook API:
+Escrow lifecycle events are delivered over the [SSE event stream](/docs/api-reference/events) at `GET /api/v1/events` â€” there is no outbound webhook API:
 
 ```bash
 curl -N "http://localhost:4000/api/v1/events?types=order.escrow_creating,order.escrow_funded,order.released,order.refunded" \
@@ -402,14 +402,15 @@ See [Events (SSE)](/docs/api-reference/events) for the full event catalog, conne
 
 ## Security Considerations
 
-1. **Never expose private keys** — All signing happens server-side
-2. **Use the SSE stream** — Real-time updates arrive over `GET /api/v1/events`; there is no outbound webhook API
-3. **Use idempotency keys** — Prevent duplicate funding
-4. **Monitor contract state** — Cross-check with Stellar explorer
+1. **Never expose private keys** â€” All signing happens server-side
+2. **Use the SSE stream** â€” Real-time updates arrive over `GET /api/v1/events`; there is no outbound webhook API
+3. **Use idempotency keys** â€” Prevent duplicate funding
+4. **Monitor contract state** â€” Cross-check with Stellar explorer
 
 ## Next Steps
 
-- [Trustless Work Provider Guide](/docs/guide/trustless-work) — Escrow provider configuration, signer roles, and webhook verification
-- [Disputes Guide](/docs/guide/disputes) — Handle disagreements
-- [Withdrawals Guide](/docs/guide/withdrawals) — Move funds off-platform
-- [SDK Reference](/docs/sdk/quick-start) — Full SDK documentation
+- [Trustless Work Provider Guide](/docs/guide/trustless-work) â€” Escrow provider configuration, signer roles, and webhook verification
+- [Disputes Guide](/docs/guide/disputes) â€” Handle disagreements
+- [How an OFFER-HUB order works](/docs/guide/order-lifecycle) - The marketplace order from agreement to payout
+- [Withdrawals Guide](/docs/guide/withdrawals) â€” Move funds off-platform
+- [SDK Reference](/docs/sdk/quick-start) â€” Full SDK documentation
