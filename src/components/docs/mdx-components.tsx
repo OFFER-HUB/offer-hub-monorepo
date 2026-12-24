@@ -12,6 +12,7 @@ import { Steps } from "./Steps";
 import { LinkCard } from "./LinkCard";
 import { MermaidDiagram } from "@/components/shared/MermaidDiagram";
 import { StaticDiagram } from "./StaticDiagram";
+import { DocDiagram } from "./DocDiagram";
 import { ParamTable } from "./ParamTable";
 import { ResponseSchema } from "./ResponseSchema";
 import { BASE_MDX_COMPONENTS } from "@/components/mdx/base-mdx-components";
@@ -43,6 +44,7 @@ export const MDX_COMPONENTS: MDXComponents = {
   LinkCard,
   MermaidDiagram,
   StaticDiagram,
+  DocDiagram,
   ParamTable,
   ResponseSchema,
 
