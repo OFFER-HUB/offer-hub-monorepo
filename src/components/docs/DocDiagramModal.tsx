@@ -133,7 +133,7 @@ export function DocDiagramModal({
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-bg-base/90 backdrop-blur-sm p-3 sm:p-6 md:p-8"
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-[color-mix(in_srgb,var(--color-bg-base)_90%,transparent)] backdrop-blur-sm p-3 sm:p-6 md:p-8"
       onClick={onClose}
     >
       <div

@@ -77,9 +77,9 @@ export function DocDiagramClient({
         <div className="flex items-center justify-between px-6 py-4 rounded-t-3xl bg-bg-sunken shadow-neu-sunken-subtle">
           <div className="flex items-center gap-3">
             <div className="flex gap-1.5" aria-hidden="true">
-              <span className="w-2.5 h-2.5 rounded-full bg-content-muted/40" />
-              <span className="w-2.5 h-2.5 rounded-full bg-content-muted/25" />
-              <span className="w-2.5 h-2.5 rounded-full bg-content-muted/15" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_srgb,var(--color-text-muted)_40%,transparent)]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_srgb,var(--color-text-muted)_25%,transparent)]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_srgb,var(--color-text-muted)_15%,transparent)]" />
             </div>
             <span className="text-xs font-bold uppercase tracking-[0.12em] font-mono text-content-secondary">
               Diagram
