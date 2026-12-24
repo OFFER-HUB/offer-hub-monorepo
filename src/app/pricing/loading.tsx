@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 function PricingCardSkeleton() {
   return (
-    <div className="rounded-3xl p-10 flex flex-col space-y-5">
+    <div className="rounded-3xl p-8 sm:p-10 flex flex-col space-y-5">
       <Skeleton className="w-16 h-16 rounded-2xl" />
       <Skeleton className="h-7 w-36" />
       <Skeleton className="h-3 w-24" />
@@ -16,13 +16,13 @@ function PricingCardSkeleton() {
       </div>
       <ul className="space-y-3 flex-grow">
         {[1, 2, 3, 4].map((i) => (
-          <li key={i} className="flex items-start gap-2">
-            <Skeleton className="mt-1.5 h-1.5 w-1.5 rounded-full shrink-0" />
+          <li key={i} className="flex items-start gap-3">
+            <Skeleton className="mt-2 h-1.5 w-1.5 rounded-full shrink-0" />
             <Skeleton className="h-4 w-full" />
           </li>
         ))}
       </ul>
-      <Skeleton className="h-12 w-full rounded-xl" />
+      <Skeleton className="h-11 w-full rounded-xl" />
     </div>
   );
 }
@@ -44,14 +44,17 @@ export default function PricingLoading() {
             <Skeleton className="h-5 w-4/6" />
           </div>
 
-          <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => (
+          {/* Two cards, matching the two-tier grid the page renders. */}
+          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {[1, 2].map((i) => (
               <PricingCardSkeleton key={i} />
             ))}
           </div>
 
-          <div className="mt-10 flex justify-center">
-            <Skeleton className="h-4 w-80" />
+          <div className="mt-20 space-y-4">
+            <Skeleton className="h-8 w-64" />
+            <Skeleton className="h-4 w-full max-w-2xl" />
+            <Skeleton className="h-64 w-full rounded-2xl" />
           </div>
         </section>
       </main>
