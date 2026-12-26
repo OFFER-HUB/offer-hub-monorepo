@@ -46,7 +46,7 @@ export function DocsSidebar({ nav, className }: DocsSidebarProps) {
         <motion.div
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
         >
           <div className="px-5 mb-3 text-xs font-extrabold uppercase tracking-widest text-content-primary">
             Overview
@@ -73,7 +73,8 @@ export function DocsSidebar({ nav, className }: DocsSidebarProps) {
                 className="mt-6"
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.4, delay: 0.1 * (sectionIdx + 1), ease: "easeOut" }}
+                // Stagger capped so the last section has finished by 600ms.
+                transition={{ duration: 0.3, delay: Math.min(0.05 * (sectionIdx + 1), 0.3), ease: "easeOut" }}
               >
                 <div className="px-5 mb-3 text-xs font-extrabold uppercase tracking-widest text-content-primary">
                   {section.section}

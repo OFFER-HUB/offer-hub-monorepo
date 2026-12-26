@@ -11,6 +11,11 @@
 
 ### Changed
 
+- Rebuilt `/pricing` around two real tiers ("Open source & self-hosted", Free, and
+  "Enterprise support", Custom) instead of three cards that repeated the same free
+  offer, added a comparison table and an FAQ with answers taken from the product
+  documentation, moved the tier and FAQ content into a typed `pricing.data.ts`, and
+  raised the page's contact link to a 44px action (#1745).
 - Consolidate theme surfaces onto six neumorphic shadow tokens and the
   12 / 16 / 24 / pill radius scale across pages, dialogs, and documentation.
 

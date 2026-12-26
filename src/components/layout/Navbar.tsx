@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -25,30 +25,77 @@ const navLinks = [
   { href: "/pricing", label: "Pricing" },
 ];
 
+/** Every href the nav renders, "Home" first. */
+const NAV_HREFS = ["/", ...navLinks.map((link) => link.href)];
+
 /**
- * Returns true when a nav link should render in its active/selected state.
+ * Returns the one nav href that should render as active, or null when the
+ * current route is not in the nav (e.g. /privacy). Never more than one.
  *
- * Rules (evaluated in order):
- *  1. Hash links (e.g. /#features, /#how-it-works) are active only on the
- *     home page — `pathname.startsWith("/")` would otherwise match every route.
- *  2. Non-root full-path links (e.g. /docs, /community) are active when the
- *     current pathname begins with that href (covers nested routes like
- *     /docs/getting-started).
- *  3. Exact "/" matches only the home route.
+ *  1. An anchor link (/#features) wins when its page is open and the URL hash
+ *     is that anchor. usePathname() never includes the hash, so the caller
+ *     passes it separately.
+ *  2. Otherwise the longest path link that equals the pathname or is a parent
+ *     segment of it (/docs for /docs/getting-started, not /docsx).
+ *     "/" only matches the home page itself.
  */
-export function isLinkActive(href: string, pathname: string): boolean {
-  // Rule 1: hash anchors belong to the home page only
-  if (href.includes("#")) return pathname === "/";
+export function getActiveNavHref(
+  pathname: string,
+  hash = "",
+  hrefs: readonly string[] = NAV_HREFS,
+): string | null {
+  if (hash) {
+    const anchor = hrefs.find((href) => {
+      const i = href.indexOf("#");
+      return i >= 0 && (href.slice(0, i) || "/") === pathname && href.slice(i) === hash;
+    });
+    if (anchor) return anchor;
+  }
 
-  // Rule 2 & 3: prefix match for full-path links, exact match for "/"
-  if (href.startsWith("/") && href.length > 1) return pathname.startsWith(href);
+  let best: string | null = null;
+  for (const href of hrefs) {
+    if (href.includes("#")) continue;
+    const matches =
+      href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+    if (matches && (best === null || href.length > best.length)) best = href;
+  }
+  return best;
+}
 
-  return pathname === href;
+/** True when `href` is the single active nav item for this location. */
+export function isLinkActive(href: string, pathname: string, hash = ""): boolean {
+  return getActiveNavHref(pathname, hash) === href;
+}
+
+/** The "#anchor" part of an href, or "" when it has none. */
+function hashOf(href: string): string {
+  const i = href.indexOf("#");
+  return i >= 0 ? href.slice(i) : "";
+}
+
+/**
+ * Tracks window.location.hash. Next.js changes the hash with pushState, which
+ * fires no hashchange event, so nav clicks also report it through setHash.
+ */
+function useLocationHash(pathname: string): [string, (hash: string) => void] {
+  const [hash, setHash] = useState("");
+  useEffect(() => {
+    const read = () => setHash(window.location.hash);
+    read();
+    window.addEventListener("hashchange", read);
+    window.addEventListener("popstate", read);
+    return () => {
+      window.removeEventListener("hashchange", read);
+      window.removeEventListener("popstate", read);
+    };
+  }, [pathname]);
+  return [hash, setHash];
 }
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
+  const [hash, setHash] = useLocationHash(pathname);
   const scrollY = useScrollProgress();
   const isScrolled = scrollY > 12;
 
@@ -78,7 +125,12 @@ export function Navbar() {
           <div className="flex items-center justify-between h-16">
 
             {/* ── Logo ── */}
-            <Link href="/" className="flex items-center gap-2.5 flex-shrink-0">
+            <Link
+              href="/"
+              aria-label="OFFER-HUB home"
+              onClick={() => setHash("")}
+              className="flex items-center gap-2.5 flex-shrink-0 min-h-11 min-w-11 rounded-xl"
+            >
               <Logo height={40} />
             </Link>
 
@@ -86,10 +138,12 @@ export function Navbar() {
             <div className="hidden lg:flex items-center gap-1 xl:gap-2">
               <Link
                 href="/"
+                aria-current={isLinkActive("/", pathname, hash) ? "page" : undefined}
+                onClick={() => setHash("")}
                 className={cn(
                   "px-3 py-2 rounded-full text-[13px] xl:text-sm font-medium",
                   "transition-[color,box-shadow] duration-300 ease-out bg-bg-base",
-                  isLinkActive("/", pathname)
+                  isLinkActive("/", pathname, hash)
                     ? "text-content-primary shadow-neu-sunken-subtle"
                     : "text-content-secondary hover:text-content-primary hover:shadow-neu-sunken-subtle"
                 )}
@@ -100,10 +154,12 @@ export function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={isLinkActive(link.href, pathname, hash) ? "page" : undefined}
+                  onClick={() => setHash(hashOf(link.href))}
                   className={cn(
                     "px-3 py-2 rounded-full text-[13px] xl:text-sm font-medium",
                     "transition-[color,box-shadow] duration-300 ease-out bg-bg-base",
-                    isLinkActive(link.href, pathname)
+                    isLinkActive(link.href, pathname, hash)
                       ? "text-content-primary shadow-neu-sunken-subtle"
                       : "text-content-secondary hover:text-content-primary hover:shadow-neu-sunken-subtle"
                   )}
@@ -155,13 +211,17 @@ export function Navbar() {
             <div className="flex flex-col gap-2">
               <Link
                 href="/"
+                aria-current={isLinkActive("/", pathname, hash) ? "page" : undefined}
                 className={cn(
                   "px-4 py-3.5 rounded-2xl text-sm font-medium transition-colors duration-300 ease-out",
-                  isLinkActive("/", pathname)
+                  isLinkActive("/", pathname, hash)
                     ? "text-content-primary bg-white/50 dark:bg-white/5 shadow-neu-sunken-subtle"
                     : "text-content-secondary hover:text-content-primary hover:bg-white/30 dark:hover:bg-white/5"
                 )}
-                onClick={() => setIsMenuOpen(false)}
+                onClick={() => {
+                  setHash("");
+                  setIsMenuOpen(false);
+                }}
               >
                 Home
               </Link>
@@ -171,18 +231,22 @@ export function Navbar() {
                   href={link.href}
                   className={cn(
                     "px-4 py-3.5 rounded-2xl text-sm font-medium transition-colors duration-300 ease-out",
-                    isLinkActive(link.href, pathname)
+                    isLinkActive(link.href, pathname, hash)
                       ? "text-content-primary bg-white/50 dark:bg-white/5 shadow-neu-sunken-subtle"
                       : "text-content-secondary hover:text-content-primary hover:bg-white/30 dark:hover:bg-white/5"
                   )}
-                  onClick={() => setIsMenuOpen(false)}
+                  aria-current={isLinkActive(link.href, pathname, hash) ? "page" : undefined}
+                  onClick={() => {
+                    setHash(hashOf(link.href));
+                    setIsMenuOpen(false);
+                  }}
                 >
                   {link.label}
                 </Link>
               ))}
             </div>
 
-            <div className="mt-6 pt-6 border-t border-theme-border/50 flex flex-col gap-4">
+            <div className="mt-6 pt-6 border-t border-theme-border flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-content-secondary">Theme</span>
                 <ThemeToggle />

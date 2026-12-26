@@ -10,7 +10,7 @@ export function buildLlmsIndex(): string {
   const lines = [
     `# ${SITE_NAME}`,
     "",
-    "> Self-hosted payments orchestrator for marketplaces, providing escrow-protected payments and user balances via Trustless Work on Stellar.",
+    "> Self-hosted, non-custodial escrow and payments orchestrator for marketplaces on Stellar: Trustless Work escrows in USDC, BlindPay bank payouts in Brazil, Mexico, Argentina, and Colombia, client-side signing with Stellar Wallets Kit, hybrid API key and user session auth, and @offerhub/sdk 3.0.0.",
     "",
   ];
 
