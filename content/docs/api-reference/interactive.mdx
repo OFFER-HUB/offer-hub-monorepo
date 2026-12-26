@@ -1,8 +1,8 @@
 ---
 title: Interactive Explorer
-description: Browse every real orchestrator endpoint and send live requests with your own API key, generated straight from the OpenAPI spec.
+description: Browse every public Orchestrator endpoint and send live requests with an API-key token or a user session JWT, generated from the OpenAPI document.
 order: 41
 section: API Reference
 ---
 
-This page is rendered by the Interactive API Explorer React application.
+This page is rendered by the Interactive API Explorer, generated from the OpenAPI document at `/openapi.json`. Each endpoint shows which credential it needs: an API-key token (`ohk_tok_...`), a user session JWT, or none for public routes. Endpoints that require an `Idempotency-Key` header show a field for it.

@@ -57,7 +57,7 @@ export function ExplorerClient({ categories }: ExplorerClientProps) {
             type="password"
             value={bearerToken}
             onChange={(e) => setBearerToken(e.target.value)}
-            placeholder="ohk_live_... or a short-lived token"
+            placeholder="ohk_tok_... or a user session JWT"
             className="font-mono text-sm"
           />
         </div>

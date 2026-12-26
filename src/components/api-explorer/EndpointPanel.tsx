@@ -27,7 +27,12 @@ interface LiveResult {
   error?: string;
 }
 
-const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH"]);
+const IDEMPOTENCY_HEADER = "idempotency-key";
+
+const CREDENTIAL_LABELS: Record<string, string> = {
+  apiKeyToken: "API-key token",
+  userSession: "User session JWT",
+};
 
 function exampleBody(media: OpenApiMediaType | undefined): string {
   if (!media) return "(no example body)";
@@ -63,8 +68,10 @@ export function EndpointPanel({ operation, baseUrl, bearerToken }: EndpointPanel
 
   const pathParams = operation.parameters.filter((p) => p.in === "path");
   const queryParams = operation.parameters.filter((p) => p.in === "query");
+  const idempotencyParam = operation.parameters.find(
+    (p) => p.in === "header" && p.name.toLowerCase() === IDEMPOTENCY_HEADER,
+  );
   const isStreaming = operation.responses.some((r) => r.contentType === "text/event-stream");
-  const isMutating = MUTATING_METHODS.has(operation.method);
 
   useEffect(() => {
     if (isOpen && contentRef.current) {
@@ -94,7 +101,7 @@ export function EndpointPanel({ operation, baseUrl, bearerToken }: EndpointPanel
     const headers: Record<string, string> = {};
     if (bearerToken.trim()) headers.Authorization = `Bearer ${bearerToken.trim()}`;
     if (operation.requestBody) headers["Content-Type"] = operation.requestBody.contentType;
-    if (isMutating && idempotencyKey.trim()) headers["Idempotency-Key"] = idempotencyKey.trim();
+    if (idempotencyParam && idempotencyKey.trim()) headers[idempotencyParam.name] = idempotencyKey.trim();
 
     try {
       const res = await fetch(buildUrl(), {
@@ -130,7 +137,8 @@ export function EndpointPanel({ operation, baseUrl, bearerToken }: EndpointPanel
     body: exampleBody(r.content),
   }));
 
-  const hasParams = pathParams.length > 0 || queryParams.length > 0 || !!operation.requestBody;
+  const hasParams =
+    pathParams.length > 0 || queryParams.length > 0 || !!operation.requestBody || !!idempotencyParam;
 
   return (
     <div className="rounded-2xl overflow-hidden bg-bg-base shadow-neu-raised relative z-10">
@@ -166,18 +174,18 @@ export function EndpointPanel({ operation, baseUrl, bearerToken }: EndpointPanel
         <div ref={contentRef} className="px-5 pb-6 pt-4 space-y-5 border-t border-theme-border">
           <p className="text-sm text-content-secondary leading-relaxed">{operation.description}</p>
 
-          {operation.security.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {operation.security.map((s) => (
-                <span
-                  key={s.scheme}
-                   className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wide text-theme-primary bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)]"
-                >
-                  {s.scopes.length > 0 ? `${s.scopes.join(" / ")} scope` : "Authenticated"}
-                </span>
-              ))}
-            </div>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {(operation.security.length > 0 ? operation.security : [null]).map((s) => (
+              <span
+                key={s?.scheme ?? "public"}
+                className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wide text-theme-primary bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)]"
+              >
+                {s
+                  ? `${CREDENTIAL_LABELS[s.scheme] ?? "Authenticated"}${s.scopes.length > 0 ? ` · ${s.scopes.join(" / ")} scope` : ""}`
+                  : "Public · no credential"}
+              </span>
+            ))}
+          </div>
 
           {hasParams && (
             <div className="space-y-4">
@@ -195,6 +203,7 @@ export function EndpointPanel({ operation, baseUrl, bearerToken }: EndpointPanel
                       required={param.required}
                       description={param.description}
                       options={param.schema.enum}
+                      placeholder={param.schema.example}
                       value={pathValues[param.name] ?? ""}
                       onChange={(v) => setPathValues((prev) => ({ ...prev, [param.name]: v }))}
                     />
@@ -238,13 +247,14 @@ export function EndpointPanel({ operation, baseUrl, bearerToken }: EndpointPanel
                 </div>
               )}
 
-              {isMutating && (
+              {idempotencyParam && (
                 <Field
                   id={`idem-${operation.operationId}`}
-                  label="Idempotency-Key (optional)"
+                  label={`${idempotencyParam.name} (required)`}
+                  hint={idempotencyParam.description}
                   value={idempotencyKey}
                   onChange={(e) => setIdempotencyKey(e.target.value)}
-                  placeholder="UUID v4"
+                  placeholder="A unique value for this request"
                   className="font-mono text-sm"
                   trailing={
                     <button
